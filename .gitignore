@@ -1,0 +1,12 @@
+bin/
+obj/
+artifacts/
+.vs/
+.idea/
+*.user
+*.suo
+*.binlog
+# Notes about private consuming applications. Never publish them.
+local/
+# Local tool settings
+.claude/

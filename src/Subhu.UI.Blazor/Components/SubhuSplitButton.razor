@@ -1,0 +1,129 @@
+@implements IAsyncDisposable
+@inject Microsoft.JSInterop.IJSRuntime Runtime
+
+<span class="vui-split">
+    <SubhuButton Kind="Kind" Disabled="Disabled" OnClick="OnClick">@ChildContent</SubhuButton>
+    <button @ref="_toggle" id="@_toggleId" type="button" disabled="@Disabled"
+            class="vui-button vui-split-toggle vui-button-@Kind.ToString().ToLowerInvariant()"
+            aria-label="@SubhuText.Get(SubhuTextKey.MoreActions)" aria-haspopup="menu" aria-expanded="@(_open ? "true" : "false")"
+            aria-controls="@(_open ? _menuId : null)"
+            @onmousedown:preventDefault="true" @onclick="ToggleAsync">
+        <span class="vui-chevron" aria-hidden="true"></span>
+    </button>
+    @if (_open)
+    {
+        <ul @ref="_menu" id="@_menuId" class="vui-popup vui-options vui-menu" role="menu" tabindex="-1"
+            aria-labelledby="@_toggleId" aria-activedescendant="@(_active >= 0 ? RowId(_active) : null)"
+            @onkeydown="OnKeyDownAsync" @onblur="Close" @onmousedown:preventDefault="true">
+            @for (var i = 0; i < Actions.Count; i++)
+            {
+                var index = i;
+                <li id="@RowId(index)" role="menuitem" class="@(index == _active ? "vui-active" : null)"
+                    aria-disabled="@(Actions[index].Disabled ? "true" : null)"
+                    @onclick="() => PickAsync(index)">@Actions[index].Text</li>
+            }
+        </ul>
+    }
+</span>
+
+@code {
+    private readonly string _menuId = ElementId.Next();
+    private readonly string _toggleId = ElementId.Next();
+    private BrowserModule? _browser;
+    private ElementReference _toggle;
+    private ElementReference _menu;
+    private bool _open;
+    private bool _focusMenu;
+    private int _active = -1;
+
+    /// <summary>The visual weight of the button.</summary>
+    [Parameter] public SubhuButtonKind Kind { get; set; }
+
+    /// <summary>Whether the button and its menu are unavailable.</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Raised when the user activates the main part of the button.</summary>
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    /// <summary>The entries of the menu.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<SubhuMenuAction> Actions { get; set; } = [];
+
+    /// <summary>The caption of the main action.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string RowId(int index) => OptionPopup.RowId(_menuId, index);
+
+    private async Task ToggleAsync()
+    {
+        if (_open)
+        {
+            Close();
+            await _toggle.FocusAsync();
+            return;
+        }
+
+        _open = _focusMenu = true;
+        _active = Next(-1, 1);
+    }
+
+    private void Close()
+    {
+        _open = false;
+        _active = -1;
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs args)
+    {
+        switch (args.Key)
+        {
+            case "ArrowDown": _active = Next(_active, 1); break;
+            case "ArrowUp": _active = Next(_active, -1); break;
+            case "Home": _active = Next(-1, 1); break;
+            case "End": _active = Next(Actions.Count, -1); break;
+            case "Enter" or " " when _active >= 0: await PickAsync(_active); break;
+            case "Escape": Close(); await _toggle.FocusAsync(); break;
+            case "Tab": Close(); break;
+        }
+    }
+
+    private int Next(int from, int step)
+    {
+        for (var index = from + step; index >= 0 && index < Actions.Count; index += step)
+        {
+            if (!Actions[index].Disabled)
+            {
+                return index;
+            }
+        }
+
+        return from >= 0 && from < Actions.Count ? from : -1;
+    }
+
+    private async Task PickAsync(int index)
+    {
+        var action = Actions[index];
+        if (action.Disabled)
+        {
+            return;
+        }
+
+        Close();
+        await _toggle.FocusAsync();
+        await action.InvokeAsync();
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusMenu)
+        {
+            _focusMenu = false;
+            _browser ??= new BrowserModule(Runtime);
+            await _browser.InvokeAsync("guardKeys", _menu);
+            await _menu.FocusAsync();
+        }
+    }
+
+    /// <inheritdoc />
+    public ValueTask DisposeAsync() => _browser?.DisposeAsync() ?? ValueTask.CompletedTask;
+}

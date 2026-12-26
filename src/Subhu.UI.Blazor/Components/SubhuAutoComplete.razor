@@ -1,0 +1,173 @@
+@inherits SubhuInputBase<string?>
+@implements IAsyncDisposable
+@inject Microsoft.JSInterop.IJSRuntime Runtime
+
+<FieldFrame InputId="@InputId" Name="@NameAttributeValue" DescriptionId="@DescriptionId" Label="@Label" HelpText="@HelpText" Required="Required" Errors="Errors">
+    <span class="vui-group">
+        <input @ref="_input" @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue" class="@InputClass("vui-input")" role="combobox"
+               autocomplete="off" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
+               aria-autocomplete="list" aria-expanded="@(_open ? "true" : "false")" aria-controls="@(_open ? _listId : null)"
+               aria-activedescendant="@(_open && _active >= 0 ? OptionPopup.RowId(_listId, _active) : null)"
+               aria-required="@AriaRequired" aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy"
+               value="@CurrentValue" @oninput="OnInputAsync" @onkeydown="OnKeyDownAsync" @onblur="Close" />
+        @if (_open)
+        {
+            <OptionPopup ListId="@_listId" Label="@Label" Texts="_matches" ActiveIndex="_active" OnPick="PickAsync" />
+        }
+    </span>
+</FieldFrame>
+
+@code {
+    private readonly string _listId = ElementId.Next();
+    private BrowserModule? _browser;
+    private CancellationTokenSource? _search;
+    private ElementReference _input;
+    private IReadOnlyList<string> _matches = [];
+    private bool _open;
+    private bool _scroll;
+    private int _active = -1;
+
+    /// <summary>The texts to suggest. Not used when <see cref="SearchAsync"/> is set.</summary>
+    [Parameter] public IEnumerable<string> Suggestions { get; set; } = [];
+
+    /// <summary>
+    /// Finds suggestions for the typed text, for example on a server. A new key press cancels the previous search.
+    /// </summary>
+    [Parameter] public Func<string, CancellationToken, Task<IEnumerable<string>>>? SearchAsync { get; set; }
+
+    /// <summary>The time without typing before <see cref="SearchAsync"/> runs.</summary>
+    [Parameter] public TimeSpan SearchDelay { get; set; } = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>How <see cref="Suggestions"/> are compared with the typed text.</summary>
+    [Parameter] public SubhuFilterMode FilterMode { get; set; }
+
+    /// <summary>The number of characters to type before suggestions appear.</summary>
+    [Parameter] public int MinimumLength { get; set; } = 1;
+
+    /// <summary>The largest number of suggestions shown.</summary>
+    [Parameter] public int MaximumSuggestions { get; set; } = 50;
+
+    /// <summary>The hint shown while the editor is empty. It does not replace a label.</summary>
+    [Parameter] public string? Placeholder { get; set; }
+
+    /// <summary>Raised when the user picks a suggestion.</summary>
+    [Parameter] public EventCallback<string> OnAccepted { get; set; }
+
+    private async Task OnInputAsync(ChangeEventArgs args)
+    {
+        CurrentValue = args.Value as string;
+        await FindAsync(CurrentValue ?? "");
+    }
+
+    private async Task FindAsync(string text)
+    {
+        CancelSearch();
+        if (text.Length < MinimumLength || Disabled || ReadOnly)
+        {
+            Close();
+            return;
+        }
+
+        IEnumerable<string> found;
+        if (SearchAsync is null)
+        {
+            found = Suggestions.Where(item => SubhuFilter.IsMatch(item, text, FilterMode));
+        }
+        else
+        {
+            var search = _search = new CancellationTokenSource();
+            try
+            {
+                await Task.Delay(SearchDelay, search.Token);
+                found = await SearchAsync(text, search.Token);
+            }
+            catch (OperationCanceledException) when (search.IsCancellationRequested)
+            {
+                return;
+            }
+
+            // A search that ignores its token can still finish after a newer one started.
+            if (search.IsCancellationRequested)
+            {
+                return;
+            }
+        }
+
+        _matches = found.Take(MaximumSuggestions).ToList();
+        _open = _matches.Count > 0;
+        _active = -1;
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs args)
+    {
+        switch (args.Key)
+        {
+            case "ArrowDown" when !_open:
+                await FindAsync(CurrentValue ?? "");
+                break;
+            case "ArrowDown" or "ArrowUp" when _open:
+                _active = Math.Clamp(_active + (args.Key == "ArrowDown" ? 1 : -1), 0, _matches.Count - 1);
+                _scroll = true;
+                break;
+            case "Enter" when _open && _active >= 0:
+                await PickAsync(_active);
+                break;
+            case "Escape":
+                Close();
+                break;
+        }
+    }
+
+    private async Task PickAsync(int index)
+    {
+        var text = _matches[index];
+        CurrentValue = text;
+        Close();
+        await OnAccepted.InvokeAsync(text);
+    }
+
+    private void Close()
+    {
+        CancelSearch();
+        _open = false;
+        _active = -1;
+    }
+
+    private void CancelSearch()
+    {
+        _search?.Cancel();
+        _search?.Dispose();
+        _search = null;
+    }
+
+    /// <inheritdoc />
+    protected override bool TryParseValueFromString(string? value, out string? result, out string validationErrorMessage)
+    {
+        result = value;
+        validationErrorMessage = "";
+        return true;
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _browser = new BrowserModule(Runtime);
+            await _browser.InvokeAsync("guardKeys", _input);
+        }
+        else if (_scroll && _active >= 0)
+        {
+            _scroll = false;
+            await _browser!.InvokeAsync("showRow", OptionPopup.RowId(_listId, _active));
+        }
+    }
+
+    /// <inheritdoc />
+    public ValueTask DisposeAsync()
+    {
+        CancelSearch();
+        ((IDisposable)this).Dispose();
+        return _browser?.DisposeAsync() ?? ValueTask.CompletedTask;
+    }
+}

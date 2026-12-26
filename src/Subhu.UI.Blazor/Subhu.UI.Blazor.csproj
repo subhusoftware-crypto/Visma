@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <RootNamespace>Subhu.UI.Blazor</RootNamespace>
+    <Description>Accessible, themed Blazor components: text, masked, numeric, date and time editors, buttons, lists, combo boxes, dialogs and toasts, with form validation, density and dark palette support.</Description>
+    <PackageTags>subhu;ui;blazor;razor;components;editors</PackageTags>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <!-- 10.0.0 depends on a package with a known vulnerability (GHSA-rqwp-67g9-2w53), so do not lower these to the first release. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Subhu.UI.Core/Subhu.UI.Core.csproj" />
+  </ItemGroup>
+
+</Project>

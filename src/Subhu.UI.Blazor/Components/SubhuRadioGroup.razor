@@ -1,0 +1,32 @@
+@inherits SubhuInputBase<TValue>
+@typeparam TValue
+
+<FieldFrame InputId="@InputId" Name="@NameAttributeValue" DescriptionId="@DescriptionId" InlineLabel="true" HelpText="@HelpText" Errors="Errors">
+    <fieldset @attributes="AdditionalAttributes" id="@InputId" class="@InputClass("vui-radio-group")" role="radiogroup"
+              disabled="@(Disabled || ReadOnly)" aria-required="@AriaRequired" aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy">
+        @if (!string.IsNullOrEmpty(Label))
+        {
+            <legend class="vui-label">@Label@if (Required) {<span class="vui-required" aria-hidden="true">*</span>}</legend>
+        }
+        @foreach (var option in Options)
+        {
+            <label class="vui-check">
+                <input type="radio" class="vui-radio" name="@GroupName" value="@option.Text" disabled="@option.Disabled"
+                       checked="@(EqualityComparer<TValue>.Default.Equals(option.Value, CurrentValue))"
+                       @onchange="() => CurrentValue = option.Value" />
+                <span>@option.Text</span>
+            </label>
+        }
+    </fieldset>
+</FieldFrame>
+
+@code {
+    /// <summary>The options to choose from.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<SubhuOption<TValue>> Options { get; set; } = [];
+
+    private string GroupName => InputId + "-options";
+
+    /// <inheritdoc />
+    protected override bool TryParseValueFromString(string? value, out TValue result, out string validationErrorMessage) =>
+        throw new NotSupportedException("This component binds to its options, not to text.");
+}

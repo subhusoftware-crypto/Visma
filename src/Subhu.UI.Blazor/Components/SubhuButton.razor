@@ -1,0 +1,36 @@
+<button @attributes="AdditionalAttributes" type="@Type" disabled="@Disabled" aria-busy="@(Busy ? "true" : null)"
+        class="vui-button vui-button-@Kind.ToString().ToLowerInvariant() @Class" @onclick="HandleClickAsync">
+    @if (Busy)
+    {
+        <span class="vui-spinner" role="img" aria-label="@SubhuText.Get(SubhuTextKey.Busy)"></span>
+    }
+    @ChildContent
+</button>
+
+@code {
+    /// <summary>The visual weight of the button.</summary>
+    [Parameter] public SubhuButtonKind Kind { get; set; }
+
+    /// <summary>The HTML button type: <c>button</c>, <c>submit</c> or <c>reset</c>.</summary>
+    [Parameter] public string Type { get; set; } = "button";
+
+    /// <summary>Whether the button is unavailable.</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Whether the action is running. The button then ignores clicks but keeps focus.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Extra CSS classes.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>Raised when the user activates the button.</summary>
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    /// <summary>The caption.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Other attributes for the button element.</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private Task HandleClickAsync(MouseEventArgs args) => Busy ? Task.CompletedTask : OnClick.InvokeAsync(args);
+}

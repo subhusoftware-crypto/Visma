@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Subhu UI for Blazor</title>
+    <base href="/" />
+    <link rel="stylesheet" href="@Assets["_content/Subhu.UI.Blazor/subhu-ui.css"]" />
+    <link rel="stylesheet" href="@Assets["gallery.css"]" />
+    <ImportMap />
+    <HeadOutlet />
+</head>
+<body>
+    <nav aria-label="Render modes">
+        <a href="">Interactive Server</a>
+        <a href="wasm">Interactive WebAssembly</a>
+        <a href="auto">Interactive Auto</a>
+        <a href="static">Static form</a>
+    </nav>
+    <Router AppAssembly="typeof(App).Assembly" AdditionalAssemblies="new[] { typeof(Gallery).Assembly }">
+        <Found Context="route">
+            <RouteView RouteData="route" />
+        </Found>
+    </Router>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+</html>

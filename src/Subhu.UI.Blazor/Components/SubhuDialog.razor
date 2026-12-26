@@ -1,0 +1,86 @@
+@implements IAsyncDisposable
+@inject Microsoft.JSInterop.IJSRuntime Runtime
+
+@* The native element keeps focus inside, makes the page behind it inert and returns focus when it closes. *@
+<dialog @ref="_dialog" class="vui-dialog" aria-labelledby="@_titleId" @onclose="OnClosedAsync">
+    @if (Open)
+    {
+        <header>
+            @if (Severity is { } severity)
+            {
+                <SeverityIcon Severity="severity" />
+            }
+            <h2 id="@_titleId">@Title</h2>
+            <button type="button" class="vui-close" aria-label="@SubhuText.Get(SubhuTextKey.Close)" @onclick="CloseAsync">
+                <span aria-hidden="true">×</span>
+            </button>
+        </header>
+        <div class="vui-dialog-body">@ChildContent</div>
+        @if (Footer is not null)
+        {
+            <footer>@Footer</footer>
+        }
+    }
+</dialog>
+
+@code {
+    private readonly string _titleId = ElementId.Next();
+    private BrowserModule? _browser;
+    private ElementReference _dialog;
+    private bool _shown;
+    private int _ownCloses;
+
+    /// <summary>Whether the dialog is open.</summary>
+    [Parameter] public bool Open { get; set; }
+
+    /// <summary>Raised when the dialog opens or closes, also when the user presses Escape.</summary>
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+    /// <summary>The title.</summary>
+    [Parameter, EditorRequired] public string? Title { get; set; }
+
+    /// <summary>An optional severity symbol before the title.</summary>
+    [Parameter] public SubhuSeverity? Severity { get; set; }
+
+    /// <summary>The content.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The buttons. Give the safe choice the <c>autofocus</c> attribute when an action cannot be undone.</summary>
+    [Parameter] public RenderFragment? Footer { get; set; }
+
+    private Task CloseAsync() => OpenChanged.InvokeAsync(false);
+
+    private Task OnClosedAsync()
+    {
+        // The browser also reports the dialogs that this component closed, possibly after the next one opened.
+        if (_ownCloses > 0)
+        {
+            _ownCloses--;
+            return Task.CompletedTask;
+        }
+
+        _shown = false;
+        return Open ? OpenChanged.InvokeAsync(false) : Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Open == _shown)
+        {
+            return;
+        }
+
+        _shown = Open;
+        if (!Open)
+        {
+            _ownCloses++;
+        }
+
+        _browser ??= new BrowserModule(Runtime);
+        await _browser.InvokeAsync(Open ? "openDialog" : "closeDialog", _dialog);
+    }
+
+    /// <inheritdoc />
+    public ValueTask DisposeAsync() => _browser?.DisposeAsync() ?? ValueTask.CompletedTask;
+}

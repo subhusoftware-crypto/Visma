@@ -1,0 +1,43 @@
+@page "/static"
+@using System.ComponentModel.DataAnnotations
+
+@* Editors based on one HTML input also work in a static form that posts to the server. *@
+<main>
+    <h1>Static form</h1>
+    <EditForm Model="Input" FormName="contact" OnValidSubmit="() => _saved = true">
+        <DataAnnotationsValidator />
+        <SubhuTextBox @bind-Value="Input!.Name" Label="Name" Required="true" />
+        <SubhuNumericBox @bind-Value="Input.Quantity" Label="Quantity" Minimum="1" Maximum="10" />
+        <SubhuDatePicker @bind-Value="Input.Date" Label="Date" />
+        <SubhuCheckBox @bind-Value="Input.Accepted" Label="Send a copy" />
+        <SubhuButton Type="submit" Kind="SubhuButtonKind.Primary">Send</SubhuButton>
+    </EditForm>
+    @if (_saved)
+    {
+        <SubhuValidationMessage Severity="SubhuSeverity.Success"
+                                Text="@($"Received {Input?.Name}, {Input?.Quantity}, {Input?.Date:yyyy-MM-dd}, {Input?.Accepted}")" />
+    }
+</main>
+
+@code {
+    private bool _saved;
+
+    [SupplyParameterFromForm]
+    private Contact? Input { get; set; }
+
+    protected override void OnInitialized() => Input ??= new Contact();
+
+    private sealed class Contact
+    {
+        [Required(ErrorMessage = "Enter a name.")]
+        public string? Name { get; set; }
+
+        // A static form fills the model without the editor, so the model must check the range as well.
+        [Range(1, 10, ErrorMessage = "Enter a quantity from 1 to 10.")]
+        public int Quantity { get; set; } = 1;
+
+        public DateOnly? Date { get; set; }
+
+        public bool Accepted { get; set; }
+    }
+}

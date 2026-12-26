@@ -1,0 +1,26 @@
+@* The shape differs per severity so that color is not the only cue. *@
+<svg class="vui-icon vui-icon-@Severity.ToString().ToLowerInvariant()" viewBox="0 0 16 16" role="img" aria-label="@SubhuText.ForSeverity(Severity)">
+    @switch (Severity)
+    {
+        case SubhuSeverity.Warning:
+            <path class="vui-icon-fill" d="M8 1 15.5 15H.5z" />
+            <path class="vui-icon-mark" d="M8 6v4M8 12.4v.2" />
+            break;
+        case SubhuSeverity.Success:
+            <circle class="vui-icon-fill" cx="8" cy="8" r="7.5" />
+            <path class="vui-icon-mark" d="m4.8 8.3 2.2 2.2 4.2-4.6" />
+            break;
+        case SubhuSeverity.Error:
+            <circle class="vui-icon-fill" cx="8" cy="8" r="7.5" />
+            <path class="vui-icon-mark" d="M8 4v4.6M8 11.6v.2" />
+            break;
+        default:
+            <circle class="vui-icon-fill" cx="8" cy="8" r="7.5" />
+            <path class="vui-icon-mark" d="M8 7.4V12M8 4.3v.2" />
+            break;
+    }
+</svg>
+
+@code {
+    [Parameter] public SubhuSeverity Severity { get; set; }
+}

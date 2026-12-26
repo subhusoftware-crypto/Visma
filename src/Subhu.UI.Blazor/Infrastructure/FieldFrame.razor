@@ -1,0 +1,40 @@
+@* The label, help text and errors around an editor. *@
+<div class="vui-field @(Errors.Count > 0 ? "vui-invalid" : null) @CssClass">
+    @if (!string.IsNullOrEmpty(Label) && !InlineLabel)
+    {
+        <SubhuLabel For="@InputId" Id="@LabelId" Required="Required">@Label</SubhuLabel>
+    }
+    @ChildContent
+    <div id="@DescriptionId" class="vui-description">
+        <div aria-live="polite">
+            @if (!RendererInfo.IsInteractive && !string.IsNullOrEmpty(Name))
+            {
+                @* From .NET 11, static forms are also validated in the browser. The framework's script writes its message
+                   here and removes the messages with the class validation-message that follow. *@
+                <div class="vui-message vui-severity-error validation-message" data-valmsg-for="@Name" data-valmsg-replace="true" hidden></div>
+            }
+            @foreach (var error in Errors)
+            {
+                <div class="validation-message"><SubhuValidationMessage Text="@error" /></div>
+            }
+        </div>
+        @if (!string.IsNullOrEmpty(HelpText))
+        {
+            <div class="vui-help">@HelpText</div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string InputId { get; set; } = "";
+    [Parameter, EditorRequired] public string DescriptionId { get; set; } = "";
+    [Parameter] public string? Name { get; set; }
+    [Parameter] public string? LabelId { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? HelpText { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public bool InlineLabel { get; set; }
+    [Parameter] public IReadOnlyList<string> Errors { get; set; } = [];
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

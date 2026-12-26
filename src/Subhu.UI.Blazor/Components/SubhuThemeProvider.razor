@@ -1,0 +1,18 @@
+<div class="vui-theme" style="@_style">@ChildContent</div>
+
+@code {
+    private string _style = "";
+
+    /// <summary>The colors to use.</summary>
+    [Parameter] public SubhuPalette Palette { get; set; } = SubhuPalette.Light;
+
+    /// <summary>The size of controls.</summary>
+    [Parameter] public SubhuDensity Density { get; set; }
+
+    /// <summary>The content that uses the theme.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() =>
+        _style = Palette.ToCssVariables() + SubhuMetrics.For(Density).ToCssVariables();
+}

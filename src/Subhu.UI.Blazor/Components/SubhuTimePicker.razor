@@ -1,0 +1,29 @@
+@using System.Globalization
+@inherits SubhuInputBase<TValue>
+@typeparam TValue
+
+<FieldFrame InputId="@InputId" Name="@NameAttributeValue" DescriptionId="@DescriptionId" Label="@Label" HelpText="@HelpText" Required="Required" Errors="Errors">
+    <input @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue" type="@InputType" class="@InputClass("vui-input")"
+           disabled="@Disabled" readonly="@ReadOnly"
+           aria-required="@AriaRequired" aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy"
+           @bind="CurrentValueAsString" />
+</FieldFrame>
+
+@code {
+    // Not written in the markup: Razor would then bind to DateTime instead of to text.
+    private const string InputType = "time";
+
+    /// <inheritdoc />
+    protected override string? FormatValueAsString(TValue? value) =>
+        value is IFormattable formattable ? formattable.ToString("HH:mm", CultureInfo.InvariantCulture) : "";
+
+    /// <inheritdoc />
+    protected override bool TryParseValueFromString(string? value, out TValue result, out string validationErrorMessage)
+    {
+        var isValid = BindConverter.TryConvertTo(value, CultureInfo.InvariantCulture, out result!) &&
+            (!string.IsNullOrEmpty(value) || Nullable.GetUnderlyingType(typeof(TValue)) is not null);
+        InputError = isValid ? null : SubhuText.Get(SubhuTextKey.InvalidTime);
+        validationErrorMessage = InputError ?? "";
+        return isValid;
+    }
+}

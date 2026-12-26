@@ -1,0 +1,16 @@
+<label id="@Id" for="@For" class="vui-label">@ChildContent@if (Required)
+{<span class="vui-required" role="img" aria-label="@SubhuText.Get(SubhuTextKey.Required)">*</span>}</label>
+
+@code {
+    /// <summary>The <c>id</c> of the editor that the label names.</summary>
+    [Parameter, EditorRequired] public string? For { get; set; }
+
+    /// <summary>The <c>id</c> of the label itself.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    /// <summary>Whether the label marks a required field.</summary>
+    [Parameter] public bool Required { get; set; }
+
+    /// <summary>The caption.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

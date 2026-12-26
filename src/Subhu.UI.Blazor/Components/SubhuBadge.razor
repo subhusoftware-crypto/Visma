@@ -1,0 +1,9 @@
+<span class="vui-badge vui-severity-@Severity.ToString().ToLowerInvariant()">@ChildContent</span>
+
+@code {
+    /// <summary>The severity, which sets the color.</summary>
+    [Parameter] public SubhuSeverity Severity { get; set; }
+
+    /// <summary>The text or count.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

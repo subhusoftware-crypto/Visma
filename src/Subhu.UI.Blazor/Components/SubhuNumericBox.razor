@@ -1,0 +1,144 @@
+@using System.Globalization
+@inherits SubhuInputBase<TValue>
+@implements IAsyncDisposable
+@typeparam TValue
+@inject Microsoft.JSInterop.IJSRuntime Runtime
+
+<FieldFrame InputId="@InputId" Name="@NameAttributeValue" DescriptionId="@DescriptionId" Label="@Label" HelpText="@HelpText" Required="Required" Errors="Errors">
+    <span class="vui-group">
+        <input @ref="_input" @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue" class="@InputClass("vui-input vui-number")"
+               role="spinbutton" inputmode="decimal" autocomplete="off" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
+               aria-valuenow="@Invariant(Number)" aria-valuemin="@Invariant(Minimum)" aria-valuemax="@Invariant(Maximum)"
+               aria-required="@AriaRequired" aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy"
+               @bind="CurrentValueAsString" @onkeydown="OnKeyDown" />
+        @* The keyboard uses the Up and Down keys, so the buttons stay out of the tab order. *@
+        <span class="vui-spin">
+            <button type="button" tabindex="-1" disabled="@(Disabled || ReadOnly || !RendererInfo.IsInteractive)" aria-label="@SubhuText.Get(SubhuTextKey.Increase)"
+                    @onmousedown:preventDefault="true" @onclick="() => Step(up: true)"><span class="vui-chevron vui-up" aria-hidden="true"></span></button>
+            <button type="button" tabindex="-1" disabled="@(Disabled || ReadOnly || !RendererInfo.IsInteractive)" aria-label="@SubhuText.Get(SubhuTextKey.Decrease)"
+                    @onmousedown:preventDefault="true" @onclick="() => Step(up: false)"><span class="vui-chevron" aria-hidden="true"></span></button>
+        </span>
+    </span>
+</FieldFrame>
+
+@code {
+    private static readonly Type NumberType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
+
+    private BrowserModule? _browser;
+    private ElementReference _input;
+
+    /// <summary>The smallest accepted value.</summary>
+    [Parameter] public decimal? Minimum { get; set; }
+
+    /// <summary>The largest accepted value.</summary>
+    [Parameter] public decimal? Maximum { get; set; }
+
+    /// <summary>The amount added or removed by the buttons and by the Up and Down keys.</summary>
+    [Parameter] public decimal Increment { get; set; } = 1m;
+
+    /// <summary>The number of decimals kept and shown.</summary>
+    [Parameter] public int DecimalPlaces { get; set; }
+
+    /// <summary>Whether the formatted value contains group separators.</summary>
+    [Parameter] public bool ThousandsSeparator { get; set; }
+
+    /// <summary>The hint shown while the editor is empty. It does not replace a label.</summary>
+    [Parameter] public string? Placeholder { get; set; }
+
+    private SubhuNumberRules Rules => new()
+    {
+        Minimum = Minimum ?? decimal.MinValue,
+        Maximum = Maximum ?? decimal.MaxValue,
+        Increment = Increment,
+        DecimalPlaces = DecimalPlaces,
+        ThousandsSeparator = ThousandsSeparator,
+    };
+
+    private decimal? Number => ToNumber(CurrentValue);
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        if (Type.GetTypeCode(NumberType) is < TypeCode.SByte or > TypeCode.Decimal)
+        {
+            throw new InvalidOperationException($"{nameof(SubhuNumericBox<TValue>)} does not support the type '{typeof(TValue)}'.");
+        }
+    }
+
+    /// <inheritdoc />
+    protected override string? FormatValueAsString(TValue? value) => Rules.Format(ToNumber(value), CultureInfo.CurrentCulture);
+
+    /// <inheritdoc />
+    protected override bool TryParseValueFromString(string? value, out TValue result, out string validationErrorMessage)
+    {
+        result = default!;
+        if (Rules.TryParse(value, CultureInfo.CurrentCulture, out var number, out var error))
+        {
+            if (number is null)
+            {
+                error = Nullable.GetUnderlyingType(typeof(TValue)) is null ? SubhuText.Get(SubhuTextKey.InvalidNumber) : null;
+            }
+            else if (!TryConvert(number.Value, out result))
+            {
+                error = SubhuText.Get(SubhuTextKey.InvalidNumber);
+            }
+        }
+
+        InputError = error;
+        validationErrorMessage = error ?? "";
+        return error is null;
+    }
+
+    private void OnKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key is "ArrowUp" or "ArrowDown")
+        {
+            Step(args.Key == "ArrowUp");
+        }
+    }
+
+    private void Step(bool up)
+    {
+        if (!Disabled && !ReadOnly)
+        {
+            CurrentValueAsString = Rules.Format(Rules.Step(Number, up), CultureInfo.CurrentCulture);
+        }
+    }
+
+    private static decimal? ToNumber(TValue? value) =>
+        value is null ? null : Convert.ToDecimal(value, CultureInfo.InvariantCulture);
+
+    private static bool TryConvert(decimal number, out TValue result)
+    {
+        try
+        {
+            result = (TValue)Convert.ChangeType(number, NumberType, CultureInfo.InvariantCulture);
+            return true;
+        }
+        catch (OverflowException)
+        {
+            result = default!;
+            return false;
+        }
+    }
+
+    private static string? Invariant(decimal? value) => value?.ToString(CultureInfo.InvariantCulture);
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _browser = new BrowserModule(Runtime);
+            await _browser.InvokeAsync("guardKeys", _input);
+            await _browser.InvokeAsync("commitBeforeStep", _input);
+        }
+    }
+
+    /// <inheritdoc />
+    public ValueTask DisposeAsync()
+    {
+        ((IDisposable)this).Dispose();
+        return _browser?.DisposeAsync() ?? ValueTask.CompletedTask;
+    }
+}

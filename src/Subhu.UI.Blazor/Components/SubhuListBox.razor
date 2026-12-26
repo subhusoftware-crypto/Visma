@@ -1,0 +1,98 @@
+@inherits SubhuInputBase<TValue>
+@implements IAsyncDisposable
+@typeparam TItem
+@typeparam TValue
+@inject Microsoft.JSInterop.IJSRuntime Runtime
+
+<FieldFrame InputId="@InputId" Name="@NameAttributeValue" DescriptionId="@DescriptionId" LabelId="@LabelId" Label="@Label" HelpText="@HelpText" Required="Required" Errors="Errors">
+    <ul @ref="_list" @attributes="AdditionalAttributes" id="@InputId" class="@InputClass("vui-options vui-listbox")" role="listbox"
+        style="--vui-rows:@Rows" tabindex="@(Disabled ? null : "0")" aria-labelledby="@(string.IsNullOrEmpty(Label) ? null : LabelId)"
+        aria-disabled="@(Disabled ? "true" : null)" aria-readonly="@(ReadOnly ? "true" : null)"
+        aria-activedescendant="@(_active >= 0 ? OptionPopup.RowId(InputId, _active) : null)"
+        aria-required="@AriaRequired" aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy" @onkeydown="OnKeyDown">
+        @for (var i = 0; i < _items.Count; i++)
+        {
+            var index = i;
+            <li id="@OptionPopup.RowId(InputId, index)" role="option" aria-selected="@(index == _active ? "true" : "false")"
+                @onclick="() => Select(index)">@ItemAccessor.Text(_items[index], ItemText)</li>
+        }
+    </ul>
+</FieldFrame>
+
+@code {
+    private BrowserModule? _browser;
+    private ElementReference _list;
+    private List<TItem> _items = [];
+    private int _active = -1;
+    private bool _scroll;
+
+    /// <summary>The items to choose from. All rows are rendered, so use a combo box for long lists.</summary>
+    [Parameter, EditorRequired] public IEnumerable<TItem> Items { get; set; } = [];
+
+    /// <summary>Returns the text of an item. The default is <see cref="object.ToString"/>.</summary>
+    [Parameter] public Func<TItem, string>? ItemText { get; set; }
+
+    /// <summary>Returns the value of an item. Not needed when the item itself is the value.</summary>
+    [Parameter] public Func<TItem, TValue>? ItemValue { get; set; }
+
+    /// <summary>The number of visible rows.</summary>
+    [Parameter] public int Rows { get; set; } = 6;
+
+    private string LabelId => InputId + "-label";
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        _items = Items.ToList();
+        _active = _items.FindIndex(item => EqualityComparer<TValue>.Default.Equals(ItemAccessor.Value(item, ItemValue), CurrentValue));
+    }
+
+    private void OnKeyDown(KeyboardEventArgs args)
+    {
+        switch (args.Key)
+        {
+            case "ArrowDown": Select(_active + 1); break;
+            case "ArrowUp": Select(Math.Max(_active - 1, 0)); break;
+            case "Home": Select(0); break;
+            case "End": Select(_items.Count - 1); break;
+        }
+    }
+
+    private void Select(int index)
+    {
+        if (!Disabled && !ReadOnly && index >= 0 && index < _items.Count)
+        {
+            _active = index;
+            _scroll = true;
+            CurrentValue = ItemAccessor.Value(_items[index], ItemValue);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override bool TryParseValueFromString(string? value, out TValue result, out string validationErrorMessage) =>
+        throw new NotSupportedException("This component binds to its items, not to text.");
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _browser = new BrowserModule(Runtime);
+            await _browser.InvokeAsync("guardKeys", _list);
+            await _browser.InvokeAsync("showRow", OptionPopup.RowId(InputId, _active));
+        }
+        else if (_scroll)
+        {
+            _scroll = false;
+            await _browser!.InvokeAsync("showRow", OptionPopup.RowId(InputId, _active));
+        }
+    }
+
+    /// <inheritdoc />
+    public ValueTask DisposeAsync()
+    {
+        ((IDisposable)this).Dispose();
+        return _browser?.DisposeAsync() ?? ValueTask.CompletedTask;
+    }
+}

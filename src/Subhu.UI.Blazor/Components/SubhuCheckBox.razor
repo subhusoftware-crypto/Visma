@@ -1,0 +1,17 @@
+@inherits SubhuInputBase<bool>
+
+<FieldFrame InputId="@InputId" Name="@NameAttributeValue" DescriptionId="@DescriptionId" Label="@Label" InlineLabel="true" HelpText="@HelpText" Errors="Errors">
+    <label class="vui-check">
+        <input @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue" type="checkbox" value="true"
+               class="@InputClass("vui-checkbox")" disabled="@(Disabled || ReadOnly)"
+               aria-required="@AriaRequired" aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy"
+               @bind="CurrentValue" />
+        <span>@Label@if (Required) {<span class="vui-required" aria-hidden="true">*</span>}</span>
+    </label>
+</FieldFrame>
+
+@code {
+    /// <inheritdoc />
+    protected override bool TryParseValueFromString(string? value, out bool result, out string validationErrorMessage) =>
+        throw new NotSupportedException("This component binds to a Boolean value, not to text.");
+}

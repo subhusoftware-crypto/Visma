@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <RootNamespace>Subhu.UI</RootNamespace>
+    <Description>Shared theme tokens, density metrics, localized text and input rules for the Subhu UI control suites. Install Subhu.UI.WinForms or Subhu.UI.Blazor to get controls.</Description>
+    <PackageTags>subhu;ui;theme;design-tokens;localization</PackageTags>
+    <IsTrimmable>true</IsTrimmable>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+</Project>

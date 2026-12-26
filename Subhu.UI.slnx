@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Subhu.UI.Core/Subhu.UI.Core.csproj" />
+    <Project Path="src/Subhu.UI.WinForms/Subhu.UI.WinForms.csproj" />
+    <Project Path="src/Subhu.UI.Blazor/Subhu.UI.Blazor.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Subhu.UI.WinForms.Gallery/Subhu.UI.WinForms.Gallery.csproj" />
+    <Project Path="samples/Subhu.UI.Blazor.Gallery/Subhu.UI.Blazor.Gallery.csproj" />
+    <Project Path="samples/Subhu.UI.Blazor.Gallery.Client/Subhu.UI.Blazor.Gallery.Client.csproj" />
+  </Folder>
+</Solution>

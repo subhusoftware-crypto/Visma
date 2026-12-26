@@ -1,0 +1,27 @@
+@using System.Globalization
+
+<div class="vui-progress @(IsIndeterminate ? "vui-indeterminate" : null)" role="progressbar" aria-label="@Label"
+     aria-valuemin="0" aria-valuemax="@Number(Maximum)" aria-valuenow="@(IsIndeterminate ? null : Number(Clamped))">
+    <div style="@(IsIndeterminate ? null : $"width:{Number(Clamped / Maximum * 100)}%")"></div>
+</div>
+
+@code {
+    /// <summary>The completed amount, from 0 to <see cref="Maximum"/>.</summary>
+    [Parameter] public double Value { get; set; }
+
+    /// <summary>The amount that means complete. It must be more than zero.</summary>
+    [Parameter] public double Maximum { get; set; } = 100;
+
+    /// <summary>Whether the amount of work is unknown.</summary>
+    [Parameter] public bool IsIndeterminate { get; set; }
+
+    /// <summary>What the progress is about, for screen readers.</summary>
+    [Parameter, EditorRequired] public string? Label { get; set; }
+
+    private double Clamped => Math.Clamp(Value, 0, Maximum);
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => ArgumentOutOfRangeException.ThrowIfNegativeOrZero(Maximum);
+
+    private static string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}

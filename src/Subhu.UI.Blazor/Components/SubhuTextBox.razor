@@ -1,0 +1,43 @@
+@inherits SubhuInputBase<string?>
+
+<FieldFrame InputId="@InputId" Name="@NameAttributeValue" DescriptionId="@DescriptionId" Label="@Label" HelpText="@HelpText" Required="Required" Errors="Errors">
+    @if (Immediate)
+    {
+        <input @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue" type="@Type" class="@InputClass("vui-input")"
+               placeholder="@Placeholder" maxlength="@MaxLength" disabled="@Disabled" readonly="@ReadOnly"
+               aria-required="@AriaRequired" aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy"
+               @bind="CurrentValueAsString" @bind:event="oninput" />
+    }
+    else
+    {
+        <input @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue" type="@Type" class="@InputClass("vui-input")"
+               placeholder="@Placeholder" maxlength="@MaxLength" disabled="@Disabled" readonly="@ReadOnly"
+               aria-required="@AriaRequired" aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy"
+               @bind="CurrentValueAsString" />
+    }
+</FieldFrame>
+
+@code {
+    /// <summary>The HTML input type, for example <c>text</c>, <c>email</c>, <c>tel</c> or <c>password</c>.</summary>
+    [Parameter] public string Type { get; set; } = "text";
+
+    /// <summary>The hint shown while the editor is empty. It does not replace a label.</summary>
+    [Parameter] public string? Placeholder { get; set; }
+
+    /// <summary>The largest number of characters the user can type.</summary>
+    [Parameter] public int? MaxLength { get; set; }
+
+    /// <summary>
+    /// Whether the value changes on every key press instead of when the user leaves the editor. In Interactive Server
+    /// mode each change is a message to the server.
+    /// </summary>
+    [Parameter] public bool Immediate { get; set; }
+
+    /// <inheritdoc />
+    protected override bool TryParseValueFromString(string? value, out string? result, out string validationErrorMessage)
+    {
+        result = value;
+        validationErrorMessage = "";
+        return true;
+    }
+}

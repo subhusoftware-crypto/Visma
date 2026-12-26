@@ -1,0 +1,55 @@
+@implements IDisposable
+@inject SubhuToastService Toasts
+
+<div class="vui-toasts" role="region" aria-label="@SubhuText.Get(SubhuTextKey.Notifications)">
+    @* Two live regions that always exist: screen readers miss messages in a region that is added together with them. *@
+    <div aria-live="assertive">@foreach (var toast in _open.Where(item => item.Severity == SubhuSeverity.Error)) { @Render(toast) }</div>
+    <div aria-live="polite">@foreach (var toast in _open.Where(item => item.Severity != SubhuSeverity.Error)) { @Render(toast) }</div>
+</div>
+
+@code {
+    private readonly CancellationTokenSource _disposed = new();
+    private readonly List<SubhuToastService.ToastMessage> _open = [];
+
+    private RenderFragment Render(SubhuToastService.ToastMessage toast) =>
+        @<div @key="toast.Id" class="vui-toast vui-severity-@toast.Severity.ToString().ToLowerInvariant()">
+            <SeverityIcon Severity="toast.Severity" />
+            <span>@toast.Text</span>
+            <button type="button" class="vui-close" aria-label="@SubhuText.Get(SubhuTextKey.Close)" @onclick="() => _open.Remove(toast)">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>;
+
+    /// <inheritdoc />
+    protected override void OnInitialized() => Toasts.Shown += OnShown;
+
+    private void OnShown(SubhuToastService.ToastMessage toast) => _ = InvokeAsync(async () =>
+    {
+        _open.Add(toast);
+        StateHasChanged();
+        if (toast.Duration <= TimeSpan.Zero)
+        {
+            return;
+        }
+
+        try
+        {
+            await Task.Delay(toast.Duration, _disposed.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        _open.Remove(toast);
+        StateHasChanged();
+    });
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Toasts.Shown -= OnShown;
+        _disposed.Cancel();
+        _disposed.Dispose();
+    }
+}

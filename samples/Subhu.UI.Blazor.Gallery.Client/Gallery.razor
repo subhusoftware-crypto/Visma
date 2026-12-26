@@ -1,0 +1,115 @@
+@using System.ComponentModel.DataAnnotations
+@inject SubhuToastService Toasts
+
+<SubhuThemeProvider Palette="_dark ? SubhuPalette.Dark : SubhuPalette.Light" Density="_compact ? SubhuDensity.Compact : SubhuDensity.Comfortable">
+    <main data-interactive="@RendererInfo.IsInteractive" data-renderer="@RendererInfo.Name">
+        <h1>Subhu UI for Blazor</h1>
+        <EditForm Model="_entry" OnValidSubmit="Save">
+            <DataAnnotationsValidator />
+            <div class="columns">
+                <section>
+                    <SubhuTextBox @bind-Value="_entry.Name" Id="name" Label="Name" Placeholder="Company name" Required="true" />
+                    <SubhuTextArea @bind-Value="_entry.Notes" Label="Notes" Rows="2" MaxLength="200" HelpText="At most 200 characters" />
+                    <SubhuMaskedTextBox @bind-Value="_entry.Phone" Id="phone" Label="Phone" Mask="(000) 000-0000" />
+                    <SubhuNumericBox @bind-Value="_entry.Amount" Id="amount" Label="Amount" DecimalPlaces="2" ThousandsSeparator="true"
+                                     Minimum="0" Maximum="1000000" Increment="0.5m" />
+                    <SubhuDatePicker @bind-Value="_entry.Date" Id="date" Label="Date" />
+                    <SubhuTimePicker @bind-Value="_entry.Time" Id="time" Label="Time" />
+                    <SubhuTextBox Value="@("INV-0001")" ValueExpression="() => _number" Label="Number" ReadOnly="true" />
+                </section>
+                <section>
+                    <SubhuComboBox @bind-Value="_entry.UnitId" Id="unit" Label="Unit" Items="Units"
+                                   ItemText="unit => unit.Name" ItemValue="unit => (int?)unit.Id" Placeholder="Choose a unit" />
+                    <SubhuAutoComplete @bind-Value="_entry.City" Id="city" Label="City" Suggestions="Cities" Placeholder="Type a few letters" />
+                    <SubhuListBox @bind-Value="_entry.Branch" Id="branch" Label="Branch" Items="Cities" TItem="string" TValue="string" Rows="4" />
+                    <SubhuCheckBox @bind-Value="_entry.Taxable" Id="taxable" Label="Taxable" />
+                    <SubhuRadioGroup @bind-Value="_entry.Payment" Id="payment" Label="Payment" Options="Payments" />
+                    <div class="row">
+                        <SubhuToggleSwitch @bind-Value="_dark" Id="dark" Label="Dark palette" />
+                        <SubhuToggleSwitch @bind-Value="_compact" Id="compact" Label="Compact" />
+                    </div>
+                    <div class="row">
+                        <SubhuBadge>Draft</SubhuBadge>
+                        <SubhuBadge Severity="SubhuSeverity.Success">Posted</SubhuBadge>
+                        <SubhuBadge Severity="SubhuSeverity.Warning">Due</SubhuBadge>
+                        <SubhuBadge Severity="SubhuSeverity.Error">3</SubhuBadge>
+                    </div>
+                    <SubhuProgressBar Value="60" Label="Import" />
+                    <SubhuProgressBar IsIndeterminate="true" Label="Sync" />
+                </section>
+            </div>
+            <div class="row">
+                <SubhuToolTip Text="Saves the entry and keeps it open." Context="tip">
+                    <SubhuButton Type="submit" id="save" Kind="SubhuButtonKind.Primary" aria-describedby="@tip">Save</SubhuButton>
+                </SubhuToolTip>
+                <SubhuButton id="delete" Kind="SubhuButtonKind.Danger" OnClick="() => _confirming = true">Delete</SubhuButton>
+                <SubhuSplitButton Actions="_exports" OnClick="@(() => Toasts.Show("The export started."))">Export</SubhuSplitButton>
+                <SubhuButton Kind="SubhuButtonKind.Subtle">More</SubhuButton>
+                <SubhuButton Busy="true">Working</SubhuButton>
+                <SubhuButton Disabled="true">Disabled</SubhuButton>
+            </div>
+        </EditForm>
+        <output id="state">@_entry</output>
+    </main>
+
+    <SubhuDialog @bind-Open="_confirming" Title="Delete entry" Severity="SubhuSeverity.Warning">
+        <ChildContent>Delete this entry? You cannot undo this.</ChildContent>
+        <Footer>
+            <SubhuButton Kind="SubhuButtonKind.Danger" OnClick="Delete">Delete</SubhuButton>
+            <SubhuButton autofocus OnClick="() => _confirming = false">Cancel</SubhuButton>
+        </Footer>
+    </SubhuDialog>
+    <SubhuToastHost />
+</SubhuThemeProvider>
+
+@code {
+    private static readonly string[] Cities = ["Bergen", "Bharatpur", "Biratnagar", "Birgunj", "Kathmandu", "Lalitpur", "Pokhara"];
+    private static readonly Unit[] Units = [new(1, "Piece"), new(2, "Box"), new(3, "Kilogram")];
+    private static readonly SubhuOption<string>[] Payments = [new("cash", "Cash"), new("credit", "Credit"), new("card", "Card", Disabled: true)];
+
+    private readonly Entry _entry = new();
+    private readonly string _number = "INV-0001";
+    private SubhuMenuAction[] _exports = [];
+    private bool _dark;
+    private bool _compact;
+    private bool _confirming;
+
+    protected override void OnInitialized() => _exports =
+    [
+        new("Export to PDF", () => ExportAsync("PDF")),
+        new("Export to Word", () => ExportAsync("Word"), Disabled: true),
+        new("Export to CSV", () => ExportAsync("CSV")),
+    ];
+
+    private void Save() => Toasts.Show("The entry was saved.", SubhuSeverity.Success);
+
+    private void Delete()
+    {
+        _confirming = false;
+        Toasts.Show("The entry could not be deleted.", SubhuSeverity.Error);
+    }
+
+    private Task ExportAsync(string format)
+    {
+        Toasts.Show($"The {format} export started.");
+        return Task.CompletedTask;
+    }
+
+    private sealed record Unit(int Id, string Name);
+
+    private sealed record Entry
+    {
+        [Required(ErrorMessage = "Enter a name.")]
+        public string? Name { get; set; }
+        public string? Notes { get; set; }
+        public string? Phone { get; set; }
+        public decimal? Amount { get; set; } = 1234.5m;
+        public DateOnly? Date { get; set; } = new(2026, 1, 15);
+        public TimeOnly? Time { get; set; } = new(9, 30);
+        public int? UnitId { get; set; } = 2;
+        public string? City { get; set; }
+        public string Branch { get; set; } = "Kathmandu";
+        public bool Taxable { get; set; } = true;
+        public string Payment { get; set; } = "cash";
+    }
+}

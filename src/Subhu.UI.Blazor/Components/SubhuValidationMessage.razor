@@ -1,0 +1,15 @@
+@if (!string.IsNullOrEmpty(Text))
+{
+    <div class="vui-message vui-severity-@Severity.ToString().ToLowerInvariant()">
+        <SeverityIcon Severity="Severity" />
+        <span>@Text</span>
+    </div>
+}
+
+@code {
+    /// <summary>The message. Nothing is shown while it is empty.</summary>
+    [Parameter] public string? Text { get; set; }
+
+    /// <summary>The severity of the message.</summary>
+    [Parameter] public SubhuSeverity Severity { get; set; } = SubhuSeverity.Error;
+}

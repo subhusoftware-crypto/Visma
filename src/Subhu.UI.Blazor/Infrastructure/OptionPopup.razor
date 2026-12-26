@@ -1,0 +1,33 @@
+@* The list below a combo box or autocomplete editor. Focus stays in the input; aria-activedescendant names the row. *@
+<div class="vui-popup" @onmousedown:preventDefault="true">
+    <ul id="@ListId" class="vui-options" role="listbox" aria-label="@Label">
+        @for (var i = 0; i < Texts.Count; i++)
+        {
+            var index = i;
+            <li id="@RowId(ListId, index)" role="option"
+                class="@(index == ActiveIndex ? "vui-active" : null)"
+                aria-selected="@(index == SelectedIndex ? "true" : "false")"
+                @onclick="() => OnPick.InvokeAsync(index)">@Texts[index]</li>
+        }
+    </ul>
+    @if (Texts.Count == 0)
+    {
+        <div class="vui-popup-note" role="status">@SubhuText.Get(SubhuTextKey.NoMatches)</div>
+    }
+    else if (HasMore)
+    {
+        <div class="vui-popup-note" role="status">@SubhuText.Get(SubhuTextKey.MoreMatches)</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string ListId { get; set; } = "";
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public IReadOnlyList<string> Texts { get; set; } = [];
+    [Parameter] public int ActiveIndex { get; set; } = -1;
+    [Parameter] public int SelectedIndex { get; set; } = -1;
+    [Parameter] public bool HasMore { get; set; }
+    [Parameter] public EventCallback<int> OnPick { get; set; }
+
+    internal static string RowId(string listId, int index) => $"{listId}-{index}";
+}

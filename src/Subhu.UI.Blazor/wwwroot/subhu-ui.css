@@ -1,0 +1,734 @@
+/*
+  Subhu UI for Blazor. Every color and size comes from a --vui-* custom property. The defaults below equal
+  SubhuPalette.Light and the comfortable SubhuMetrics; eng/validate.ps1 checks that they stay equal.
+*/
+:root {
+  color-scheme: light;
+  --vui-background: #F5F7F8;
+  --vui-surface: #FFFFFF;
+  --vui-text: #17252B;
+  --vui-text-muted: #52636B;
+  --vui-border: #D3DCE0;
+  --vui-border-strong: #76878F;
+  --vui-accent: #0F6B7A;
+  --vui-accent-hover: #0B5461;
+  --vui-accent-subtle: #DCEFF2;
+  --vui-on-accent: #FFFFFF;
+  --vui-disabled-surface: #EBEFF1;
+  --vui-disabled-text: #7A8990;
+  --vui-info: #1F66B5;
+  --vui-success: #1E7B4A;
+  --vui-warning: #8A5A00;
+  --vui-error: #B3261E;
+  --vui-control-height: 32px;
+  --vui-padding: 10px;
+  --vui-radius: 4px;
+  --vui-spacing: 8px;
+}
+
+.vui-theme {
+  background: var(--vui-background);
+  color: var(--vui-text);
+}
+
+.vui-field,
+.vui-button,
+.vui-dialog,
+.vui-toast,
+.vui-badge,
+.vui-message,
+.vui-label,
+.vui-tooltip {
+  box-sizing: border-box;
+  font: inherit;
+  line-height: 1.4;
+}
+
+.vui-field *,
+.vui-split *,
+.vui-dialog * {
+  box-sizing: border-box;
+}
+
+/* Fields */
+
+.vui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--vui-text);
+}
+
+.vui-label {
+  color: var(--vui-text);
+  font-weight: 600;
+}
+
+.vui-required {
+  margin-inline-start: 3px;
+  color: var(--vui-error);
+}
+
+.vui-help {
+  color: var(--vui-text-muted);
+  font-size: 0.875em;
+}
+
+.vui-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.875em;
+}
+
+.vui-message[hidden] {
+  display: none;
+}
+
+.vui-message.vui-severity-info { color: var(--vui-info); }
+.vui-message.vui-severity-success { color: var(--vui-success); }
+.vui-message.vui-severity-warning { color: var(--vui-warning); }
+.vui-message.vui-severity-error { color: var(--vui-error); }
+
+.vui-input {
+  width: 100%;
+  min-width: 0;
+  height: var(--vui-control-height);
+  margin: 0;
+  padding: 0 var(--vui-padding);
+  border: 1px solid var(--vui-border-strong);
+  border-radius: var(--vui-radius);
+  background: var(--vui-surface);
+  color: var(--vui-text);
+  font: inherit;
+}
+
+.vui-textarea {
+  height: auto;
+  padding-block: 6px;
+  resize: vertical;
+}
+
+.vui-number {
+  text-align: end;
+}
+
+.vui-input::placeholder {
+  color: var(--vui-text-muted);
+  opacity: 1;
+}
+
+.vui-input:focus-visible,
+.vui-listbox:focus-visible {
+  border-color: var(--vui-accent);
+  outline: 1px solid var(--vui-accent);
+}
+
+.vui-input[aria-invalid="true"],
+.vui-listbox[aria-invalid="true"] {
+  border-color: var(--vui-error);
+  outline: 1px solid var(--vui-error);
+}
+
+.vui-input:read-only {
+  background: var(--vui-disabled-surface);
+}
+
+.vui-input:disabled {
+  border-color: var(--vui-border);
+  background: var(--vui-disabled-surface);
+  color: var(--vui-disabled-text);
+}
+
+/* Inputs with buttons at the end */
+
+.vui-group {
+  position: relative;
+  display: flex;
+}
+
+.vui-group > .vui-input {
+  padding-inline-end: 30px;
+}
+
+.vui-group-button,
+.vui-spin {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-end: 1px;
+  width: 26px;
+}
+
+.vui-spin {
+  display: flex;
+  flex-direction: column;
+}
+
+.vui-group-button,
+.vui-spin button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--vui-radius);
+  background: none;
+  color: var(--vui-text-muted);
+  cursor: pointer;
+}
+
+.vui-group-button:hover:enabled,
+.vui-spin button:hover:enabled {
+  background: var(--vui-accent-subtle);
+}
+
+.vui-group-button:disabled,
+.vui-spin button:disabled {
+  color: var(--vui-disabled-text);
+  cursor: default;
+}
+
+.vui-chevron {
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.vui-spin .vui-chevron {
+  width: 5px;
+  height: 5px;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.vui-spin .vui-up {
+  transform: translateY(1px) rotate(225deg);
+}
+
+/* Check boxes, switches and radio buttons */
+
+.vui-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vui-spacing);
+  min-height: 24px;
+  cursor: pointer;
+}
+
+.vui-checkbox,
+.vui-radio,
+.vui-switch {
+  flex: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--vui-border-strong);
+  border-radius: 3px;
+  background: var(--vui-surface) center / 100% no-repeat;
+  cursor: inherit;
+}
+
+.vui-checkbox:checked,
+.vui-radio:checked,
+.vui-switch:checked {
+  border-color: var(--vui-accent);
+  background-color: var(--vui-accent);
+}
+
+/* The mark is a masked pseudo-element so that it can use a theme color. */
+.vui-checkbox:checked::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--vui-on-accent);
+  clip-path: polygon(20% 48%, 11% 58%, 41% 86%, 90% 28%, 80% 19%, 40% 66%);
+}
+
+.vui-radio {
+  border-radius: 50%;
+}
+
+.vui-radio:checked::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: 4px;
+  border-radius: 50%;
+  background: var(--vui-on-accent);
+}
+
+.vui-switch {
+  width: 34px;
+  border-radius: 8px;
+}
+
+.vui-switch::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: 3px;
+  border-radius: 50%;
+  background: var(--vui-border-strong);
+  transition: margin-inline-start 120ms;
+}
+
+.vui-switch:checked::before {
+  margin-inline-start: 21px;
+  background: var(--vui-on-accent);
+}
+
+.vui-checkbox:focus-visible,
+.vui-radio:focus-visible,
+.vui-switch:focus-visible {
+  outline: 2px solid var(--vui-accent);
+  outline-offset: 2px;
+}
+
+.vui-checkbox[aria-invalid="true"],
+.vui-switch[aria-invalid="true"] {
+  border-color: var(--vui-error);
+}
+
+.vui-check:has(:disabled) {
+  color: var(--vui-disabled-text);
+  cursor: default;
+}
+
+.vui-check > :disabled {
+  opacity: 0.6;
+}
+
+.vui-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.vui-radio-group legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+/* Buttons */
+
+.vui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--vui-control-height);
+  margin: 0;
+  padding: 2px calc(var(--vui-padding) + 4px);
+  border: 1px solid var(--vui-border-strong);
+  border-radius: var(--vui-radius);
+  background: var(--vui-surface);
+  color: var(--vui-text);
+  cursor: pointer;
+}
+
+.vui-button:hover:enabled {
+  background: var(--vui-accent-subtle);
+}
+
+.vui-button-primary {
+  border-color: var(--vui-accent);
+  background: var(--vui-accent);
+  color: var(--vui-on-accent);
+}
+
+.vui-button-primary:hover:enabled {
+  border-color: var(--vui-accent-hover);
+  background: var(--vui-accent-hover);
+}
+
+.vui-button-danger {
+  border-color: var(--vui-error);
+  background: var(--vui-error);
+  color: var(--vui-on-accent);
+}
+
+.vui-button-danger:hover:enabled {
+  background: var(--vui-error);
+  text-decoration: underline;
+}
+
+.vui-button-subtle {
+  border-color: transparent;
+  background: none;
+  color: var(--vui-accent);
+}
+
+.vui-button:focus-visible,
+.vui-close:focus-visible {
+  outline: 2px solid var(--vui-accent);
+  outline-offset: 2px;
+}
+
+.vui-button:disabled {
+  border-color: var(--vui-border);
+  background: var(--vui-disabled-surface);
+  color: var(--vui-disabled-text);
+  cursor: default;
+}
+
+.vui-button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.vui-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: vui-spin 800ms linear infinite;
+}
+
+.vui-split {
+  position: relative;
+  display: inline-flex;
+}
+
+.vui-split > .vui-button:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.vui-split-toggle {
+  margin-inline-start: -1px;
+  padding-inline: 9px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.vui-split-toggle.vui-button-primary,
+.vui-split-toggle.vui-button-danger {
+  border-inline-start-color: var(--vui-on-accent);
+}
+
+/* Lists */
+
+.vui-options {
+  margin: 0;
+  padding: 2px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.vui-options > li {
+  padding: 4px var(--vui-padding);
+  border-radius: calc(var(--vui-radius) - 1px);
+  cursor: pointer;
+}
+
+.vui-options > li:hover {
+  background: var(--vui-background);
+}
+
+.vui-options > li.vui-active,
+.vui-options > li[aria-selected="true"] {
+  background: var(--vui-accent-subtle);
+}
+
+/* The bar marks the row for users who cannot see the difference between the backgrounds. */
+.vui-options > li.vui-active,
+.vui-listbox > li[aria-selected="true"] {
+  box-shadow: inset 3px 0 0 var(--vui-accent);
+}
+
+[dir="rtl"] .vui-options > li.vui-active,
+[dir="rtl"] .vui-listbox > li[aria-selected="true"] {
+  box-shadow: inset -3px 0 0 var(--vui-accent);
+}
+
+.vui-popup .vui-options > li[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.vui-options > li[aria-disabled="true"] {
+  color: var(--vui-disabled-text);
+  cursor: default;
+}
+
+.vui-popup {
+  position: absolute;
+  z-index: 1000;
+  inset-block-start: calc(100% + 2px);
+  inset-inline-start: 0;
+  min-width: 100%;
+  border: 1px solid var(--vui-border-strong);
+  border-radius: var(--vui-radius);
+  background: var(--vui-surface);
+  color: var(--vui-text);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 18%);
+}
+
+.vui-popup .vui-options {
+  max-height: 280px;
+}
+
+.vui-menu {
+  width: max-content;
+}
+
+.vui-menu:focus {
+  outline: none;
+}
+
+.vui-popup-note {
+  padding: 4px var(--vui-padding);
+  color: var(--vui-text-muted);
+  font-size: 0.875em;
+}
+
+.vui-listbox {
+  height: calc(var(--vui-rows) * (1.4em + 8px) + 6px);
+  border: 1px solid var(--vui-border-strong);
+  border-radius: var(--vui-radius);
+  background: var(--vui-surface);
+}
+
+.vui-listbox[aria-disabled="true"] {
+  background: var(--vui-disabled-surface);
+  color: var(--vui-disabled-text);
+}
+
+/* Status */
+
+.vui-badge {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 1px 8px;
+  border-radius: 1em;
+  background: var(--vui-info);
+  color: var(--vui-on-accent);
+  font-size: 0.8125em;
+  text-align: center;
+}
+
+.vui-badge.vui-severity-success { background: var(--vui-success); }
+.vui-badge.vui-severity-warning { background: var(--vui-warning); }
+.vui-badge.vui-severity-error { background: var(--vui-error); }
+
+.vui-icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.vui-icon-fill { fill: var(--vui-info); }
+.vui-icon-success .vui-icon-fill { fill: var(--vui-success); }
+.vui-icon-warning .vui-icon-fill { fill: var(--vui-warning); }
+.vui-icon-error .vui-icon-fill { fill: var(--vui-error); }
+
+.vui-icon-mark {
+  fill: none;
+  stroke: var(--vui-on-accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.vui-progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--vui-border);
+}
+
+.vui-progress > div {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--vui-accent);
+  transition: width 150ms;
+}
+
+.vui-indeterminate > div {
+  width: 33%;
+  animation: vui-slide 1.6s ease-in-out infinite;
+}
+
+.vui-tooltip-host {
+  position: relative;
+  display: inline-block;
+}
+
+.vui-tooltip {
+  position: absolute;
+  z-index: 1100;
+  inset-block-end: calc(100% + 6px);
+  inset-inline-start: 0;
+  width: max-content;
+  max-width: 320px;
+  padding: 5px 8px;
+  border: 1px solid var(--vui-border-strong);
+  border-radius: var(--vui-radius);
+  background: var(--vui-surface);
+  color: var(--vui-text);
+  visibility: hidden;
+}
+
+/* Fills the gap to the content, so that the pointer can move onto the text. */
+.vui-tooltip::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  height: 8px;
+}
+
+.vui-tooltip-host:hover > .vui-tooltip:not([hidden]),
+.vui-tooltip-host:focus-within > .vui-tooltip:not([hidden]) {
+  visibility: visible;
+}
+
+/* Dialogs and toasts */
+
+.vui-dialog {
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--vui-border-strong);
+  border-radius: calc(var(--vui-radius) * 2);
+  background: var(--vui-surface);
+  color: var(--vui-text);
+}
+
+.vui-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.vui-dialog > header {
+  display: flex;
+  align-items: center;
+  gap: var(--vui-spacing);
+  padding: 14px 16px 0;
+}
+
+.vui-dialog > header h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.125em;
+}
+
+.vui-dialog-body {
+  padding: 12px 16px 16px;
+}
+
+.vui-dialog > footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--vui-spacing);
+  padding: 12px 16px;
+  background: var(--vui-background);
+}
+
+.vui-close {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--vui-radius);
+  background: none;
+  color: var(--vui-text-muted);
+  font-size: 1.25em;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.vui-close:hover {
+  background: var(--vui-accent-subtle);
+}
+
+.vui-toasts {
+  position: fixed;
+  z-index: 1200;
+  inset-block-end: 16px;
+  inset-inline-end: 16px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.vui-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--vui-spacing);
+  padding: 10px 10px 10px 14px;
+  border: 1px solid var(--vui-border-strong);
+  border-inline-start: 4px solid var(--vui-info);
+  border-radius: var(--vui-radius);
+  background: var(--vui-surface);
+  color: var(--vui-text);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 18%);
+  pointer-events: auto;
+}
+
+.vui-toast.vui-severity-success { border-inline-start-color: var(--vui-success); }
+.vui-toast.vui-severity-warning { border-inline-start-color: var(--vui-warning); }
+.vui-toast.vui-severity-error { border-inline-start-color: var(--vui-error); }
+
+.vui-toast > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+@keyframes vui-spin {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes vui-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vui-spinner,
+  .vui-indeterminate > div {
+    animation-duration: 6s;
+  }
+
+  .vui-switch::before,
+  .vui-progress > div {
+    transition: none;
+  }
+}
+
+/* Windows contrast themes remove backgrounds, so states that depend on them get system colors. */
+@media (forced-colors: active) {
+  .vui-checkbox:checked,
+  .vui-radio:checked,
+  .vui-switch:checked,
+  .vui-progress > div,
+  .vui-options > li.vui-active,
+  .vui-options > li[aria-selected="true"] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .vui-checkbox:checked::before,
+  .vui-radio:checked::before,
+  .vui-switch:checked::before {
+    background: HighlightText;
+  }
+
+  .vui-progress {
+    border: 1px solid CanvasText;
+  }
+}

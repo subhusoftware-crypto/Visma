@@ -1,0 +1,19 @@
+<span class="vui-tooltip-host" @onkeydown="OnKeyDown" @onmouseenter="Restore" @onfocusin="Restore">
+    @ChildContent?.Invoke(_id)
+    <span id="@_id" role="tooltip" class="vui-tooltip" hidden="@_dismissed">@Text</span>
+</span>
+
+@code {
+    private readonly string _id = ElementId.Next();
+    private bool _dismissed;
+
+    /// <summary>The text to show.</summary>
+    [Parameter, EditorRequired] public string? Text { get; set; }
+
+    /// <summary>The content to describe. Set <c>aria-describedby</c> on its control to the given ID.</summary>
+    [Parameter] public RenderFragment<string>? ChildContent { get; set; }
+
+    private void OnKeyDown(KeyboardEventArgs args) => _dismissed |= args.Key == "Escape";
+
+    private void Restore() => _dismissed = false;
+}

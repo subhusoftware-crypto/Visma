@@ -1,0 +1,124 @@
+@using System.ComponentModel
+@using System.Globalization
+@inherits SubhuInputBase<string?>
+@implements IAsyncDisposable
+@inject Microsoft.JSInterop.IJSRuntime Runtime
+
+<FieldFrame InputId="@InputId" Name="@NameAttributeValue" DescriptionId="@DescriptionId" Label="@Label" HelpText="@HelpText" Required="Required" Errors="Errors">
+    <input @ref="_input" @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue" class="@InputClass("vui-input")"
+           placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly" autocomplete="off"
+           aria-required="@AriaRequired" aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy"
+           @bind="Typed" @bind:event="oninput" @onchange="Commit" />
+</FieldFrame>
+
+@code {
+    private BrowserModule? _browser;
+    private ElementReference _input;
+    private MaskedTextProvider? _provider;
+    private string? _typed;
+    private bool _restoreCaret;
+
+    /// <summary>The input pattern, for example <c>00/00/0000</c>.</summary>
+    [Parameter, EditorRequired] public string Mask { get; set; } = "";
+
+    /// <summary>The hint shown while the editor is empty. The default shows the pattern with <c>_</c> for each position.</summary>
+    [Parameter] public string? Placeholder { get; set; }
+
+    /// <summary>
+    /// The text in the browser. It is normalized while the user types, and becomes the value when the user leaves.
+    /// </summary>
+    private string? Typed
+    {
+        get => _typed ?? CurrentValueAsString;
+        set
+        {
+            _typed = Normalize(value);
+            _restoreCaret = true;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (_provider?.Mask != Mask)
+        {
+            _provider = string.IsNullOrEmpty(Mask) ? null : new MaskedTextProvider(Mask, CultureInfo.CurrentCulture);
+            Placeholder ??= _provider?.ToDisplayString();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override bool TryParseValueFromString(string? value, out string? result, out string validationErrorMessage)
+    {
+        result = Normalize(value);
+        InputError = string.IsNullOrEmpty(result) || _provider is null or { MaskCompleted: true }
+            ? null
+            : SubhuText.Get(SubhuTextKey.IncompleteInput);
+        validationErrorMessage = InputError ?? "";
+        return InputError is null;
+    }
+
+    private void Commit()
+    {
+        var typed = _typed;
+        if (typed is not null)
+        {
+            CurrentValueAsString = typed;
+            // Keep text that is not complete, so that the user can finish it.
+            _typed = InputError is null ? null : typed;
+        }
+    }
+
+    /// <summary>Places the typed characters into the mask and drops those that do not fit.</summary>
+    private string Normalize(string? text)
+    {
+        if (_provider is null || string.IsNullOrEmpty(text))
+        {
+            return text ?? "";
+        }
+
+        _provider.Clear();
+        foreach (var character in text)
+        {
+            var next = _provider.LastAssignedPosition + 1;
+
+            // A typed literal is already part of the mask; Add would otherwise try to put it in the next position.
+            if (next < _provider.Length && !_provider.IsEditPosition(next) && _provider[next] == character)
+            {
+                continue;
+            }
+
+            _provider.Add(character);
+        }
+
+        if (_provider.LastAssignedPosition < 0)
+        {
+            return "";
+        }
+
+        return _provider.ToString(false, true, 0, _provider.LastAssignedPosition + 1);
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _browser = new BrowserModule(Runtime);
+            await _browser.InvokeAsync("trackCaret", _input);
+        }
+        else if (_restoreCaret)
+        {
+            _restoreCaret = false;
+            await _browser!.InvokeAsync("restoreCaret", _input);
+        }
+    }
+
+    /// <inheritdoc />
+    public ValueTask DisposeAsync()
+    {
+        ((IDisposable)this).Dispose();
+        return _browser?.DisposeAsync() ?? ValueTask.CompletedTask;
+    }
+}

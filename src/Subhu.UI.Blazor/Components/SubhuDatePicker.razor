@@ -1,0 +1,53 @@
+@using System.Globalization
+@inherits SubhuInputBase<TValue>
+@typeparam TValue
+
+<FieldFrame InputId="@InputId" Name="@NameAttributeValue" DescriptionId="@DescriptionId" Label="@Label" HelpText="@HelpText" Required="Required" Errors="Errors">
+    <input @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue" type="@InputType" class="@InputClass("vui-input")"
+           min="@Text(Minimum)" max="@Text(Maximum)" disabled="@Disabled" readonly="@ReadOnly"
+           aria-required="@AriaRequired" aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy"
+           @bind="CurrentValueAsString" />
+</FieldFrame>
+
+@code {
+    // Not written in the markup: Razor would then bind to DateTime instead of to text.
+    private const string InputType = "date";
+
+    private const string Format = "yyyy-MM-dd";
+
+    /// <summary>The earliest accepted date.</summary>
+    [Parameter] public DateOnly? Minimum { get; set; }
+
+    /// <summary>The latest accepted date.</summary>
+    [Parameter] public DateOnly? Maximum { get; set; }
+
+    /// <inheritdoc />
+    protected override string? FormatValueAsString(TValue? value) => value switch
+    {
+        IFormattable formattable => formattable.ToString(Format, CultureInfo.InvariantCulture),
+        _ => "",
+    };
+
+    /// <inheritdoc />
+    protected override bool TryParseValueFromString(string? value, out TValue result, out string validationErrorMessage)
+    {
+        InputError = null;
+        if (!BindConverter.TryConvertTo(value, CultureInfo.InvariantCulture, out result!) ||
+            (string.IsNullOrEmpty(value) && Nullable.GetUnderlyingType(typeof(TValue)) is null))
+        {
+            InputError = SubhuText.Get(SubhuTextKey.InvalidDate);
+        }
+        else if (DateOnly.TryParseExact(value, Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) &&
+                 (date < Minimum || date > Maximum))
+        {
+            InputError = SubhuText.Format(SubhuTextKey.OutOfRange, Display(Minimum), Display(Maximum));
+        }
+
+        validationErrorMessage = InputError ?? "";
+        return InputError is null;
+    }
+
+    private static string? Text(DateOnly? date) => date?.ToString(Format, CultureInfo.InvariantCulture);
+
+    private static string Display(DateOnly? date) => date?.ToString("d", CultureInfo.CurrentCulture) ?? "…";
+}
