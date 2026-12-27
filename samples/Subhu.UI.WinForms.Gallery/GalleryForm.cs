@@ -26,6 +26,7 @@ internal sealed class GalleryForm : SubhuForm
         var tabs = new SubhuTabControl { Dock = DockStyle.Fill };
         tabs.TabPages.Add(new TabPage("Controls") { Controls = { columns } });
         tabs.TabPages.Add(CreateEntryPage());
+        tabs.TabPages.Add(CreateGridPage());
         Controls.Add(tabs);
 
         var menu = CreateMenu();
@@ -148,6 +149,61 @@ internal sealed class GalleryForm : SubhuForm
         return page;
     }
 
+    /// <summary>One grid as a list with filters, and one for entering the lines of an order.</summary>
+    private TabPage CreateGridPage()
+    {
+        var random = new Random(1);
+        var invoices = Enumerable.Range(1, 1000).Select(number => new Invoice(
+            $"INV-{number:0000}", CustomerRows[random.Next(CustomerRows.Length)].Name, new DateOnly(2026, 1, 1).AddDays(number / 3),
+            random.Next(100, 90_000) / 1.13m, random.Next(3) > 0)).ToList();
+        var list = new SubhuDataGrid { ShowFilterRow = true, Dock = DockStyle.Fill, AccessibleName = "Invoices" };
+        list.Columns.Add(new SubhuGridTextColumn("Number", nameof(Invoice.Number)) { Total = SubhuGridTotal.Count });
+        list.Columns.Add(new SubhuGridTextColumn("Customer", nameof(Invoice.Customer)) { FillsSpace = true });
+        list.Columns.Add(new SubhuGridDateColumn("Date", nameof(Invoice.Date)));
+        list.Columns.Add(new SubhuGridNumberColumn("Amount", nameof(Invoice.Amount)) { DecimalPlaces = 2, Total = SubhuGridTotal.Sum, Width = 150 });
+        list.Columns.Add(new SubhuGridCheckColumn("Paid", nameof(Invoice.IsPaid)));
+        list.DataSource = invoices;
+        list.SortBy(list.Columns[3], descending: true);
+        list.RowActivated += (_, e) => SubhuToast.Show(this, $"Opened {((Invoice)e.Item).Number}.");
+
+        var entry = new SubhuDataGrid { AllowEditing = true, AllowNewRows = true, AllowDeletingRows = true, Dock = DockStyle.Fill, AccessibleName = "Order lines" };
+        var quantity = new SubhuGridNumberColumn("Quantity", nameof(OrderLine.Quantity)) { DecimalPlaces = 2, IsRequired = true };
+        entry.Columns.Add(new SubhuGridLookupColumn("Customer (F1)", nameof(OrderLine.CustomerId), nameof(OrderLine.CustomerName))
+        {
+            Source = Customers, IsRequired = true, FillsSpace = true,
+        });
+        entry.Columns.Add(new SubhuGridChoiceColumn("Unit", nameof(OrderLine.UnitId)).SetItems(Units, unit => unit.Name, unit => unit.Id));
+        entry.Columns.Add(quantity);
+        entry.Columns.Add(new SubhuGridNumberColumn("Rate", nameof(OrderLine.Rate)) { DecimalPlaces = 2 });
+        entry.Columns.Add(new SubhuGridNumberColumn("Amount") { DecimalPlaces = 2, Total = SubhuGridTotal.Sum, Width = 150 }
+            .From((OrderLine line) => line.Quantity * line.Rate));
+        entry.DataSource = new List<OrderLine>
+        {
+            new() { CustomerId = 2, CustomerName = "Everest Stores", UnitId = 1, Quantity = 12, Rate = 85.5m },
+            new() { CustomerId = 3, CustomerName = "Lumbini Steel", UnitId = 3, Quantity = 0, Rate = 1240 },
+        };
+        entry.ValidatingRow += (_, e) =>
+        {
+            if (((OrderLine)e.Item).Quantity == 0)
+            {
+                e.SetError(quantity, "Enter a quantity.");
+            }
+        };
+
+        var rows = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5 };
+        rows.RowStyles.Add(new RowStyle());
+        rows.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
+        rows.RowStyles.Add(new RowStyle());
+        rows.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
+        rows.RowStyles.Add(new RowStyle());
+        rows.Controls.Add(new SubhuLabel { Text = "&List: click a title to sort, Ctrl+F to filter, Enter to open" });
+        rows.Controls.Add(list);
+        rows.Controls.Add(new SubhuLabel { Text = "&Entry: Enter goes to the next cell, Ctrl+Delete removes a line" });
+        rows.Controls.Add(entry);
+        rows.Controls.Add(new SubhuValidationMessage { Editor = entry, Dock = DockStyle.Top });
+        return new TabPage("Data grid") { Padding = new Padding(12), Controls = { rows } };
+    }
+
     private SubhuMenuStrip CreateMenu()
     {
         var file = new ToolStripMenuItem("&File");
@@ -208,6 +264,21 @@ internal sealed class GalleryForm : SubhuForm
     private static readonly Unit[] Units = [new(1, "Piece"), new(2, "Box"), new(3, "Kilogram")];
 
     private sealed record Unit(int Id, string Name);
+
+    private sealed record Invoice(string Number, string Customer, DateOnly Date, decimal Amount, bool IsPaid);
+
+    private sealed class OrderLine
+    {
+        public int CustomerId { get; set; }
+
+        public string CustomerName { get; set; } = "";
+
+        public int? UnitId { get; set; }
+
+        public decimal Quantity { get; set; }
+
+        public decimal Rate { get; set; }
+    }
 
     private sealed record Customer(int Id, string Name, string City, decimal Balance);
 }

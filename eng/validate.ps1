@@ -21,7 +21,7 @@ $PSNativeCommandUseErrorActionPreference = $true
 $root = Split-Path $PSScriptRoot
 $packages = Join-Path $root 'artifacts/packages'
 $consumer = Join-Path $root 'artifacts/consumer'
-$ids = 'Subhu.UI.Core', 'Subhu.UI.WinForms', 'Subhu.UI.Blazor'
+$ids = 'Subhu.UI.Core', 'Subhu.UI.WinForms', 'Subhu.UI.WinForms.Grid', 'Subhu.UI.Blazor'
 
 function Write-Step([string] $Text) { Write-Host "`n== $Text" -ForegroundColor Cyan }
 
@@ -69,7 +69,7 @@ Write-Step 'Check the package contents'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $version = $null
 foreach ($id in $ids) {
-    $file = @(Get-ChildItem $packages -Filter "$id.*.nupkg")
+    $file = @(Get-ChildItem $packages -Filter "$id.*.nupkg" | Where-Object Name -Match "^$([regex]::Escape($id))\.\d")
     Assert-That ($file.Count -eq 1) "Expected one package for $id."
     $version = $file[0].BaseName.Substring($id.Length + 1)
     Assert-That (Test-Path (Join-Path $packages "$id.$version.snupkg")) "The symbol package of $id is missing."
@@ -85,7 +85,7 @@ foreach ($id in $ids) {
         $zip.Dispose()
     }
 
-    $suffix = $id -eq 'Subhu.UI.WinForms' ? '-windows7.0' : ''
+    $suffix = $id -like 'Subhu.UI.WinForms*' ? '-windows7.0' : ''
     $required = @('README.md', 'icon.png')
     foreach ($framework in 'net10.0', 'net11.0') {
         $required += "lib/$framework$suffix/$id.dll", "lib/$framework$suffix/$id.xml"
@@ -97,6 +97,7 @@ foreach ($id in $ids) {
     Assert-That ($metadata.license.InnerText -eq 'MIT') "$id has no MIT license expression."
     $dependencies = @($metadata.SelectNodes("//*[local-name()='dependency']") | ForEach-Object { $_.id } | Sort-Object -Unique)
     $allowed = @('Subhu.UI.Core', 'Microsoft.AspNetCore.Components.Web')
+    if ($id -eq 'Subhu.UI.WinForms.Grid') { $allowed = @('Subhu.UI.WinForms') }
     foreach ($dependency in $dependencies) { Assert-That ($dependency -in $allowed) "$id depends on $dependency." }
     Write-Host "$id $version depends on: $($dependencies.Count ? ($dependencies -join ', ') : 'nothing')"
 }
@@ -122,7 +123,7 @@ $forms = New-Item (Join-Path $consumer 'FormsApp') -ItemType Directory
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>WinExe</OutputType><TargetFrameworks>net10.0-windows;net11.0-windows</TargetFrameworks>
     <UseWindowsForms>true</UseWindowsForms><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup>
-  <ItemGroup><PackageReference Include="Subhu.UI.WinForms" Version="$version" /></ItemGroup>
+  <ItemGroup><PackageReference Include="Subhu.UI.WinForms.Grid" Version="$version" /></ItemGroup>
 </Project>
 "@ | Set-Content (Join-Path $forms 'FormsApp.csproj')
 @'
@@ -132,7 +133,11 @@ using Subhu.UI.WinForms;
 SubhuUI.Initialize(options => options.Palette = SubhuPalette.Dark);
 using var form = new Form();
 form.Controls.Add(new SubhuNumericBox { DecimalPlaces = 2, Value = 1.5m });
-return form.Controls.Count - 1;
+var grid = new SubhuDataGrid();
+grid.Columns.Add(new SubhuGridTextColumn("Name", "Length"));
+grid.DataSource = new List<string> { "one" };
+form.Controls.Add(grid);
+return form.Controls.Count - 2 + grid.RowCount - 1;
 '@ | Set-Content (Join-Path $forms 'Program.cs')
 
 $web = New-Item (Join-Path $consumer 'WebApp') -ItemType Directory

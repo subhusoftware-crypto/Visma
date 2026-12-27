@@ -57,15 +57,17 @@ such mistakes.
 
 | Control | Cost | Notes |
 |---|---|---|
-| Data grid | XL | Own packages, `Subhu.UI.WinForms.Grid` and `Subhu.UI.Blazor.Grid` |
+| Data grid | XL | Done for Windows Forms, in `Subhu.UI.WinForms.Grid`, on the standard `DataGridView`. `Subhu.UI.Blazor.Grid` is open |
+| Grouping, frozen columns, saved layouts | L | After the grid is used in an application |
+| Print and export of a grid | L | |
 | Tree grid | L | Built on the grid, after it is stable |
 
 First version of the grid: columns, sorting, filtering, virtual scrolling, selection and in-cell editing with the phase 1
-editors. Grouping, summaries, frozen columns and export come after that.
+editors. It also has totals.
 
 **Depends on:** stable editors, and virtual scrolling from phase 2. **Main risks:** speed with many rows, accessibility of
-cells, and scope. Research first whether to build on `DataGridView` and on
-[QuickGrid](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/quickgrid) or to write new grids.
+cells, and scope. For Blazor, research first whether to build on
+[QuickGrid](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/quickgrid) or to write a new grid.
 
 ## Phase 4: data views
 

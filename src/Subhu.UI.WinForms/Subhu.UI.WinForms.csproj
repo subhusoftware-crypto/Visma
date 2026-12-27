@@ -13,4 +13,9 @@
     <ProjectReference Include="../Subhu.UI.Core/Subhu.UI.Core.csproj" />
   </ItemGroup>
 
+  <!-- The grid has the same version as this package. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Subhu.UI.WinForms.Grid" />
+  </ItemGroup>
+
 </Project>

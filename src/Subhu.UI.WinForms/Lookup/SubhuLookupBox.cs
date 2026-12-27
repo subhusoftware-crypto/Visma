@@ -60,6 +60,9 @@ public class SubhuLookupBox : SubhuTextBoxBase
         set => base.Text = value;
     }
 
+    /// <summary>Whether Enter must first find the row for the typed text.</summary>
+    internal bool IsUnresolved => _isUnresolved && !AllowFreeText && !ReadOnly && Source is not null;
+
     private protected override int ButtonCount => 1;
 
     private protected override bool HasValue => SelectedKey is not null || (AllowFreeText && base.HasValue);
@@ -170,6 +173,9 @@ public class SubhuLookupBox : SubhuTextBoxBase
         base.Dispose(disposing);
     }
 
+    /// <summary>Goes on after the user picked a row with Enter.</summary>
+    private protected virtual void OnAccepted() => EnterNavigation.TryMove(this, Keys.Enter);
+
     /// <summary>Picks the row for the typed text. It handles all errors, so that callers need not wait for it.</summary>
     private async Task ResolveAsync(SubhuLookupSource source)
     {
@@ -216,7 +222,7 @@ public class SubhuLookupBox : SubhuTextBoxBase
 
         if (IsEntered && (match is not null || OpenLookup()))
         {
-            EnterNavigation.TryMove(this, Keys.Enter);
+            OnAccepted();
         }
     }
 

@@ -32,6 +32,8 @@ public abstract class SubhuTextBoxBase : SubhuFieldBase
 
     private protected bool UsesEntryShortcuts { get; set; }
 
+    internal void MoveToEnd() => Inner.Select(Inner.TextLength, 0);
+
     /// <inheritdoc/>
     protected override void OnEnter(EventArgs e)
     {

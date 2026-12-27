@@ -6,12 +6,14 @@
 |---|---|
 | `src/Subhu.UI.Core` | Code used by both platforms. No UI framework. |
 | `src/Subhu.UI.WinForms`, `src/Subhu.UI.Blazor` | The control suites. They do not reference each other. |
+| `src/Subhu.UI.WinForms.Grid` | The data grid. It uses internal code of `Subhu.UI.WinForms`, so both must have the same version. |
 | `eng/WinFormsChecks` | A program that checks the behavior of the Windows Forms controls |
 | `samples` | The galleries. They are not packed. |
 | `eng/validate.ps1` | Builds, packs and checks. It publishes nothing. |
 
 The package ID, assembly name and folder name are equal. The namespace is also equal, except that types of `Subhu.UI.Core` are
-in `Subhu.UI`. A large control gets its own package later, such as `Subhu.UI.WinForms.Grid`, so that an application with
+in `Subhu.UI`. The types of `Subhu.UI.WinForms.Grid` are in
+`Subhu.UI.WinForms`. A large control gets its own package, so that an application with
 only a text box does not carry a grid.
 
 ## Metadata
@@ -54,6 +56,6 @@ Then, for each release:
 3. Run `./eng/validate.ps1` and open the packages in
    [NuGet Package Explorer](https://github.com/NuGetPackageExplorer/NuGetPackageExplorer).
 4. Tag the commit, for example `v0.1.0-preview.1`.
-5. The package owner pushes `artifacts/packages/*.nupkg` to nuget.org, Core first. Prefer
+5. The package owner pushes `artifacts/packages/*.nupkg` to nuget.org, Core first and the grid after `Subhu.UI.WinForms`. Prefer
    [trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) from GitHub Actions, which needs no
    stored API key. Never put a key in the repository.

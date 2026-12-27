@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/Subhu.UI.WinForms/Subhu.UI.WinForms.csproj" />
+    <ProjectReference Include="../../src/Subhu.UI.WinForms.Grid/Subhu.UI.WinForms.Grid.csproj" />
   </ItemGroup>
 
 </Project>

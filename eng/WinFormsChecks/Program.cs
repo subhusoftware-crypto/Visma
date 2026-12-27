@@ -13,7 +13,7 @@ namespace Subhu.UI.WinForms.Checks;
 /// Checks the behavior of the controls and returns the number of failures. With a folder as argument, it also saves pictures
 /// of the gallery in each palette and density.
 /// </summary>
-internal static class Program
+internal static partial class Program
 {
     // The first call of SubhuUI.Initialize and the font cannot be undone, so these cases have their own process.
     private const string WithoutInitialize = "--without-initialize";
@@ -21,10 +21,11 @@ internal static class Program
 
     // This one only takes long.
     private const string Memory = "--memory";
+    private const string Grid = "--grid";
 
     private static readonly Type[] ControlTypes =
     [
-        .. typeof(SubhuUI).Assembly.GetExportedTypes()
+        .. typeof(SubhuUI).Assembly.GetExportedTypes().Concat(typeof(SubhuDataGrid).Assembly.GetExportedTypes())
             .Where(type => type.IsAssignableTo(typeof(Control)) && !type.IsAssignableTo(typeof(Form)) && !type.IsAbstract && type.GetConstructor(Type.EmptyTypes) is not null),
     ];
 
@@ -56,7 +57,14 @@ internal static class Program
             return _failures;
         }
 
-        Process[] others = [Start(WithoutInitialize), Start(MissingFont), Start(Memory)];
+        if (args is [Grid])
+        {
+            SubhuUI.Initialize();
+            RunGridChecks();
+            return _failures;
+        }
+
+        Process[] others = [Start(WithoutInitialize), Start(MissingFont), Start(Memory), Start(Grid)];
         Run("Initialize applies the settings", Initialize);
         Run("Initialize rejects wrong settings", RejectWrongSettings);
         Run("Designer properties have the right defaults", DesignerDefaults);
@@ -155,7 +163,7 @@ internal static class Program
             using var control = (Control)Activator.CreateInstance(type)!;
             foreach (PropertyDescriptor property in TypeDescriptor.GetProperties(control))
             {
-                if (property.ComponentType.Assembly == typeof(SubhuUI).Assembly && property.IsBrowsable)
+                if (property.ComponentType.Assembly == type.Assembly && property.IsBrowsable)
                 {
                     IsTrue(
                         property.SerializationVisibility == DesignerSerializationVisibility.Hidden || !property.ShouldSerializeValue(control),
@@ -187,6 +195,7 @@ internal static class Program
         Find<SubhuLabel>().IsRequired = true;
         Find<SubhuButton>().Kind = SubhuButtonKind.Danger;
         Find<SubhuPanel>().HasOutline = true;
+        Find<SubhuDataGrid>().ShowFilterRow = true;
         Find<SubhuPasswordBox>().Text = "top-secret";
         var number = Find<SubhuNumericBox>();
         (number.DecimalPlaces, number.BlankWhenZero) = (3, true);
@@ -211,13 +220,13 @@ internal static class Program
             File.WriteAllText(path, code);
         }
 
-        foreach (var expected in new[] { "EntryShortcuts = true", "IsRequired = true", "SubhuButtonKind.Danger", "HasOutline = true", "DecimalPlaces = 3", "BlankWhenZero = true" })
+        foreach (var expected in new[] { "EntryShortcuts = true", "IsRequired = true", "SubhuButtonKind.Danger", "HasOutline = true", "ShowFilterRow = true", "DecimalPlaces = 3", "BlankWhenZero = true" })
         {
             IsTrue(code.Contains(expected, StringComparison.Ordinal), $"'{expected}' is saved");
         }
 
         // What the controls set for themselves must not get into the code of a form.
-        foreach (var unexpected in new[] { "BackColor", "ForeColor", "UseVisualStyleBackColor", "Renderer", "RenderMode", ".Font =", "SelectedKey", "ItemHeight", "DrawMode", "FlatStyle", "top-secret", "PasswordVisible", "SelectedValue" })
+        foreach (var unexpected in new[] { "BackColor", "ForeColor", ".Padding =", "UseVisualStyleBackColor", "Renderer", "RenderMode", ".Font =", "SelectedKey", "ItemHeight", "DrawMode", "FlatStyle", "top-secret", "PasswordVisible", "SelectedValue" })
         {
             IsTrue(!code.Contains(unexpected, StringComparison.Ordinal), $"'{unexpected}' is not saved");
         }
@@ -845,6 +854,9 @@ internal static class Program
                     SubhuValidation.Validate(tabs.SelectedTab!);
                     Save(form, name + "-Entry");
                     SaveLookup(form, name);
+                    tabs.SelectedIndex = 2;
+                    SubhuValidation.Validate(tabs.SelectedTab!);
+                    Save(form, name + "-Grid");
                     foreach (var item in form.MainMenuStrip!.Items.Cast<ToolStripMenuItem>())
                     {
                         // Painted without opening it on the screen.
@@ -856,6 +868,8 @@ internal static class Program
                     }
 
                     form.RightToLeft = RightToLeft.Yes;
+                    Save(form, name + "-RightToLeft-Grid");
+                    tabs.SelectedIndex = 1;
                     Save(form, name + "-RightToLeft");
                     SaveLookup(form, name + "-RightToLeft");
                 }
@@ -870,7 +884,9 @@ internal static class Program
     /// <summary>Shows the controls below each other in a form outside the screen.</summary>
     private static Form Show(params Control[] controls)
     {
-        var form = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 0), Size = new Size(400, 600), ShowInTaskbar = false };
+        // Each process that runs at the same time has its own place. Windows ignores a click on a window that another one covers.
+        var place = (Environment.Version.Major - 9) * 2 + (Environment.GetCommandLineArgs().Contains(Grid) ? 1 : 0);
+        var form = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-5000 - 1500 * place, 0), Size = new Size(400, 600), ShowInTaskbar = false };
         for (var i = 0; i < controls.Length; i++)
         {
             controls[i].Location = new Point(10, 10 + i * 60);

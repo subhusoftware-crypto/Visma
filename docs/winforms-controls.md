@@ -7,7 +7,7 @@ using Subhu.UI;
 using Subhu.UI.WinForms;
 ```
 
-The [gallery project](../samples/Subhu.UI.WinForms.Gallery) shows all controls in one window.
+The [gallery project](../samples/Subhu.UI.WinForms.Gallery) shows all controls in one window. The [data grid](data-grid.md) has its own package and page.
 
 ## Startup
 

@@ -37,6 +37,17 @@ public enum SubhuTextKey
     Search,
     SearchFailed,
     ChooseFromList,
+    Filter,
+    InvalidFilter,
+    NewLine,
+    LineError,
+    DeleteLine,
+    DeleteLineQuestion,
+    Totals,
+    TotalCount,
+    TotalAverage,
+    TotalMinimum,
+    TotalMaximum,
 #pragma warning restore CS1591
 }
 

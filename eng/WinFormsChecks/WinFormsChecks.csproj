@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/Subhu.UI.WinForms/Subhu.UI.WinForms.csproj" />
+    <ProjectReference Include="../../src/Subhu.UI.WinForms.Grid/Subhu.UI.WinForms.Grid.csproj" />
     <Compile Include="../../samples/Subhu.UI.WinForms.Gallery/GalleryForm.cs" Visible="false" />
   </ItemGroup>
 

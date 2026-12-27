@@ -49,6 +49,7 @@ SubhuUI.SetKeyboardNavigation(signInForm, false);
 | Text box and area with `EntryShortcuts` | WinForms: Ctrl+U, Ctrl+L and Ctrl+P make upper, lower and title case |
 | Lookup | WinForms: F1 opens the search window, Enter picks the only match. In the window: arrow keys, Page Up and Page Down move, Enter picks, F5 searches again, Escape closes |
 | Tabs | WinForms: Ctrl+Tab and Ctrl+Shift+Tab, or Left and Right on a tab |
+| Data grid | WinForms: Enter or Tab goes to the next cell that can be changed, F2 or typing edits, Escape undoes, Space checks a box, F1 opens a lookup, F4 a list or calendar, Ctrl+Delete removes a line, Ctrl+F goes to the filters. In a list, Enter opens the row and Tab leaves the grid |
 | List box | Up, Down, Home and End |
 | Radio buttons | Arrow keys |
 | Check box, switch | Space |

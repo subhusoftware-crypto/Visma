@@ -25,6 +25,13 @@ internal static class NativeMethods
         _ = DwmSetWindowAttribute(form.Handle, UseImmersiveDarkMode, ref value, sizeof(int));
     }
 
+    /// <summary>Gives a native scroll bar dark or light colors. Versions of Windows without the dark colors keep the light ones.</summary>
+    public static void SetDarkScrollBar(ScrollBar bar, bool isDark) =>
+        _ = SetWindowTheme(bar.Handle, isDark ? "DarkMode_Explorer" : null, null);
+
+    [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+    private static extern int SetWindowTheme(nint window, string? name, string? classes);
+
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
     private static extern int GetWindowLong(nint window, int index);
 

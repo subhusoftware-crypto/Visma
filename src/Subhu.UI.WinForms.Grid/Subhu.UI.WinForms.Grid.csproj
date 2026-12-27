@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-windows;net11.0-windows</TargetFrameworks>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>Subhu.UI.WinForms</RootNamespace>
+    <Description>A themed Windows Forms data grid for long lists and for keyboard entry: typed columns, sorting, a filter row, totals, editors in the cells and validation.</Description>
+    <PackageTags>subhu;ui;winforms;windows-forms;grid;datagrid</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Subhu.UI.WinForms/Subhu.UI.WinForms.csproj" />
+  </ItemGroup>
+
+</Project>

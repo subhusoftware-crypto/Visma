@@ -8,6 +8,7 @@ rules, and each has the API that its platform's developers expect.
 | Package | Contents | Target frameworks |
 |---|---|---|
 | `Subhu.UI.WinForms` | [Windows Forms controls](docs/winforms-controls.md) | `net10.0-windows`, `net11.0-windows` |
+| `Subhu.UI.WinForms.Grid` | [Data grid](docs/data-grid.md) for Windows Forms | `net10.0-windows`, `net11.0-windows` |
 | `Subhu.UI.Blazor` | [Blazor components](docs/blazor-controls.md) | `net10.0`, `net11.0` |
 | `Subhu.UI.Core` | Design tokens, texts and input rules. The other packages install it. | `net10.0`, `net11.0` |
 
@@ -15,7 +16,7 @@ No third-party controls are used.
 
 The first release has text, multiline, password, masked, numeric, date and time editors; combo box, autocomplete, lookup and list box; check
 box, radio button and switch; buttons and split buttons; panels, group boxes, tabs, menus and a base form with validation (Windows Forms); labels, validation messages, badges and progress bars; tooltips,
-dialogs and toasts. Grids, charts, schedulers and other large controls come later: see the [roadmap](docs/roadmap.md).
+dialogs and toasts. Windows Forms also has a data grid. A grid for Blazor, charts, schedulers and other large controls come later: see the [roadmap](docs/roadmap.md).
 
 ## Start
 

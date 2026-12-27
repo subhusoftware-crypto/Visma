@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Subhu.UI.Core/Subhu.UI.Core.csproj" />
     <Project Path="src/Subhu.UI.WinForms/Subhu.UI.WinForms.csproj" />
+    <Project Path="src/Subhu.UI.WinForms.Grid/Subhu.UI.WinForms.Grid.csproj" />
     <Project Path="src/Subhu.UI.Blazor/Subhu.UI.Blazor.csproj" />
   </Folder>
   <Folder Name="/samples/">
