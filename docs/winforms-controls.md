@@ -47,6 +47,8 @@ name.TextChanged += (_, _) => name.ErrorText = name.Text.Length == 0 ? "Enter a 
 
 Other members: `ReadOnly`, `CharacterCasing`, `TextAlign`, `SelectAll()`.
 
+The hint in `PlaceholderText` stays until something is typed, also while the editor has the focus.
+
 `EntryShortcuts` is off by default, here and on `SubhuTextArea`. It turns on Ctrl+U, Ctrl+L and Ctrl+P for upper, lower and title
 case, selects the text on entry, and does not accept a typed space as the first character.
 

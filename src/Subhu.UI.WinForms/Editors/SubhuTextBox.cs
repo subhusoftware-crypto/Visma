@@ -9,18 +9,18 @@ namespace Subhu.UI.WinForms;
 public abstract class SubhuTextBoxBase : SubhuFieldBase
 {
     private protected SubhuTextBoxBase()
-        : this(new TextBox())
+        : this(new HintTextBox())
     {
     }
 
     private SubhuTextBoxBase(TextBox inner)
         : base(inner) => Inner = inner;
 
-    /// <summary>The hint shown while the editor is empty. It does not replace a label.</summary>
+    /// <summary>The hint shown until something is typed. It does not replace a label.</summary>
     [DefaultValue("")]
     [Localizable(true)]
     [Category("Appearance")]
-    [Description("The hint shown while the editor is empty.")]
+    [Description("The hint shown until something is typed.")]
     [AllowNull]
     public string PlaceholderText
     {

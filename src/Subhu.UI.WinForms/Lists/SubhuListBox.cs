@@ -71,6 +71,30 @@ public class SubhuListBox : ListBox
     protected override bool ProcessDialogKey(Keys keyData) => EnterNavigation.TryMove(this, keyData) || base.ProcessDialogKey(keyData);
 
     /// <inheritdoc/>
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        // Rows that were added before the list had a window are now given to Windows one by one, and it repaints after each. Turning
+        // painting on again also shows the window, so a hidden list is left alone. The window itself is not marked as visible yet.
+        var pausesPainting = Items.Count > 0 && (CreateParams.Style & NativeMethods.Visible) != 0;
+        if (pausesPainting)
+        {
+            BeginUpdate();
+        }
+
+        try
+        {
+            base.OnHandleCreated(e);
+        }
+        finally
+        {
+            if (pausesPainting)
+            {
+                EndUpdate();
+            }
+        }
+    }
+
+    /// <inheritdoc/>
     protected override void OnFontChanged(EventArgs e)
     {
         base.OnFontChanged(e);

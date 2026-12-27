@@ -4,8 +4,10 @@ namespace Subhu.UI.WinForms.Infrastructure;
 
 internal static class NativeMethods
 {
+    /// <summary>The style of a window that is set to visible.</summary>
+    public const int Visible = 0x10000000;
+
     private const int WindowStyle = -16;
-    private const int Visible = 0x10000000;
     private const int SetFontMessage = 0x0030;
     private const int UseImmersiveDarkMode = 20;
 
@@ -37,6 +39,14 @@ internal static class NativeMethods
 
     [DllImport("user32.dll", EntryPoint = "SendMessageW")]
     private static extern nint SendMessage(nint window, int message, nint wParam, nint lParam);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool HideCaret(nint window);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool ShowCaret(nint window);
 
     [DllImport("gdi32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

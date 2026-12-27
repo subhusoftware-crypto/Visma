@@ -66,6 +66,22 @@ internal static partial class WindowDriver
         }
     }
 
+    /// <summary>Copies the inside of a control as it was last painted.</summary>
+    public static Bitmap Copy(Control control)
+    {
+        const int CopySource = 0x00CC0020;
+        control.Update();
+        var picture = new Bitmap(control.ClientSize.Width, control.ClientSize.Height);
+        using var source = control.CreateGraphics();
+        using var target = Graphics.FromImage(picture);
+        var from = source.GetHdc();
+        var to = target.GetHdc();
+        BitBlt(to, 0, 0, picture.Width, picture.Height, from, 0, 0, CopySource);
+        target.ReleaseHdc(to);
+        source.ReleaseHdc(from);
+        return picture;
+    }
+
     private static void SetModifiers(Keys key)
     {
         var state = new byte[256];
@@ -77,6 +93,10 @@ internal static partial class WindowDriver
 
     [LibraryImport("user32.dll")]
     private static partial nint GetFocus();
+
+    [LibraryImport("gdi32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool BitBlt(nint target, int x, int y, int width, int height, nint source, int fromX, int fromY, int operation);
 
     [LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
     [return: MarshalAs(UnmanagedType.Bool)]

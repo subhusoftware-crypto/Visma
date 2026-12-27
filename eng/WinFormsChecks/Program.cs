@@ -85,6 +85,8 @@ internal static partial class Program
         Run("The focus color follows the palette", FocusColor);
         Run("Entry shortcuts change the case", EntryShortcuts);
         Run("Text area keeps Enter", TextArea);
+        Run("The hint stays until something is typed", Hint);
+        Run("A long list opens with its selection", LongList);
         Run("Numbers are formatted without changing the value", Numbers);
         Run("Combo box selects by value", Combo);
         Run("Password can be shown and hidden", Password);
@@ -367,6 +369,83 @@ internal static partial class Program
         readOnly.Focus();
         WindowDriver.Press(Keys.Control | Keys.U);
         AreEqual("raM", readOnly.Text, "read-only");
+    }
+
+    private static void Hint()
+    {
+        // The tint would change the colors at the edges of the letters.
+        SubhuUI.Initialize(options => options.EnableFocusAppearance = false);
+        foreach (var alignment in Enum.GetValues<HorizontalAlignment>())
+        {
+            var text = new SubhuTextBox { PlaceholderText = "Company name", TextAlign = alignment };
+            var area = new SubhuTextArea { PlaceholderText = "Notes" };
+            var other = new SubhuButton { Text = "Other" };
+            using var form = Show(text, area, other);
+            form.Location = Point.Empty; // Windows paints only what is on the screen.
+            foreach (var editor in new SubhuTextBoxBase[] { text, area })
+            {
+                other.Focus();
+                var expected = HintPixels(editor);
+                IsTrue(expected.Count > 15, "the hint is shown without the focus");
+                editor.Focus();
+                IsTrue(HintPixels(editor).SetEquals(expected), $"the hint is the same with the focus ({alignment})");
+
+                WindowDriver.Press(Keys.I);
+                IsTrue(HintPixels(editor).Count == 0, "typing removes the hint");
+                WindowDriver.Press(Keys.Back);
+                IsTrue(HintPixels(editor).SetEquals(expected), "an empty editor shows it again");
+            }
+        }
+
+        SubhuUI.Initialize(options => options.EnableFocusAppearance = true);
+    }
+
+    /// <summary>The gray points of the hint. The text cursor and typed text have other colors.</summary>
+    private static HashSet<Point> HintPixels(Control editor)
+    {
+        using var picture = WindowDriver.Copy(InnerOf(editor));
+        var result = new HashSet<Point>();
+        for (var y = 0; y < picture.Height; y++)
+        {
+            for (var x = 0; x < picture.Width; x++)
+            {
+                var color = picture.GetPixel(x, y);
+                if (color.R is > 90 and < 150 && Math.Abs(color.R - color.G) < 25 && Math.Abs(color.G - color.B) < 25)
+                {
+                    result.Add(new Point(x, y));
+                }
+            }
+        }
+
+        return result;
+    }
+
+    private static void LongList()
+    {
+        var list = new SubhuListBox { Height = 200 };
+        var hidden = new SubhuListBox { Visible = false };
+        var rows = Enumerable.Range(0, 2000).Select(row => (object)$"Row {row}").ToArray();
+        list.Items.AddRange(rows);
+        hidden.Items.AddRange(rows);
+        list.SelectedIndex = 1500;
+        using var form = Show(list, hidden);
+        form.Location = Point.Empty;
+        _ = hidden.Handle;
+        IsTrue(!hidden.Visible, "a hidden list stays hidden");
+        AreEqual((2000, 1500), (list.Items.Count, list.SelectedIndex), "rows and selection");
+        IsTrue(list.TopIndex is > 1400 and <= 1500, "the selected row is in view");
+        list.Focus();
+        WindowDriver.Press(Keys.Down);
+        AreEqual("Row 1501", list.Text, "arrow keys");
+
+        // A list that gets its window in a form that is already open must paint itself.
+        var added = new SubhuListBox { Location = new Point(10, 300), Size = new Size(200, 100) };
+        added.Items.AddRange(rows);
+        added.SelectedIndex = 0;
+        form.Controls.Add(added);
+        Application.DoEvents();
+        using var picture = WindowDriver.Copy(added);
+        AreEqual(SubhuTheme.Palette.AccentSubtle.ToString(), SubhuColor.Parse(ColorTranslator.ToHtml(picture.GetPixel(150, 5))).ToString(), "the selected row is painted");
     }
 
     private static void TextArea()
