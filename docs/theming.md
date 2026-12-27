@@ -1,6 +1,6 @@
 # Theming
 
-Both suites take their colors from a `SubhuPalette` and their sizes from a `SubhuDensity`. There are two palettes, `Light` and
+All suites take their colors from a `SubhuPalette` and their sizes from a `SubhuDensity`. There are two palettes, `Light` and
 `Dark`, and two densities:
 
 | Density | Control height | Padding | Radius | Spacing |
@@ -77,6 +77,9 @@ Providers can be nested, for example for one dark panel. You can also set the va
 | Meaning | `--vui-info`, `--vui-success`, `--vui-warning`, `--vui-error` |
 | Sizes | `--vui-control-height`, `--vui-padding`, `--vui-radius`, `--vui-spacing` |
 
+In ASP.NET Core, `<subhu-theme palette="SubhuPalette.Dark" density="Compact">` does the same, and in Angular
+`<subhu-theme [palette]="dark" density="compact">`. The variables are equal in all web suites.
+
 A provider writes all variables on its own element, so inside a provider its palette wins over `:root`.
 
 The styles are one static file instead of isolated CSS, because an application must be able to override them.
@@ -85,4 +88,4 @@ The styles are one static file instead of isolated CSS, because an application m
 
 - Windows Forms: the calendar popup and scroll bars are drawn by Windows and stay light with the dark palette, unless the
   application also uses `SetColorMode`.
-- Blazor: the browser draws the date and time popups. They follow the light or dark setting of the palette, not its colors.
+- Web: the browser draws the date and time popups. They follow the light or dark setting of the palette, not its colors.

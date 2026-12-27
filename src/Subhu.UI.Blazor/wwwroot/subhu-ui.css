@@ -1,6 +1,6 @@
 /*
-  Subhu UI for Blazor. Every color and size comes from a --vui-* custom property. The defaults below equal
-  SubhuPalette.Light and the comfortable SubhuMetrics; eng/validate.ps1 checks that they stay equal.
+  Subhu UI for the web: Blazor, ASP.NET Core and Angular. Every color and size comes from a --vui-* custom property. The
+  defaults below equal SubhuPalette.Light and the comfortable SubhuMetrics; eng/validate.ps1 checks that they stay equal.
 */
 :root {
   color-scheme: light;
@@ -461,6 +461,29 @@
 .vui-options > li[aria-disabled="true"] {
   color: var(--vui-disabled-text);
   cursor: default;
+}
+
+/* Lists of the browser, used by the tag helpers for ASP.NET Core. */
+select.vui-listbox {
+  width: 100%;
+  padding: 2px;
+  color: var(--vui-text);
+  font: inherit;
+}
+
+select.vui-listbox > option {
+  padding: 4px var(--vui-padding);
+}
+
+/* Browsers replace the background color of a selected option, but not its image. */
+select.vui-listbox > option:checked {
+  background: linear-gradient(var(--vui-accent-subtle) 0 0);
+  color: var(--vui-text);
+}
+
+select.vui-listbox:disabled {
+  background: var(--vui-disabled-surface);
+  color: var(--vui-disabled-text);
 }
 
 .vui-popup {

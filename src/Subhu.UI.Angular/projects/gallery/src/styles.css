@@ -1,0 +1,50 @@
+body {
+  margin: 0;
+  background: var(--vui-background);
+  color: var(--vui-text);
+  font:
+    15px/1.4 system-ui,
+    sans-serif;
+}
+
+main {
+  max-width: 900px;
+  padding: 8px 24px 48px;
+}
+
+.vui-theme {
+  min-height: 100vh;
+}
+
+h2 {
+  margin: 32px 0 12px;
+  font-size: 18px;
+}
+
+form,
+section {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px 32px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+output {
+  display: block;
+  margin-top: 24px;
+  color: var(--vui-text-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}

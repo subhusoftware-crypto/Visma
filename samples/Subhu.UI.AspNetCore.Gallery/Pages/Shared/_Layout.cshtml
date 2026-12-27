@@ -1,0 +1,34 @@
+@{
+    var dark = Context.Request.Query["dark"] == "true";
+    var compact = Context.Request.Query["compact"] == "true";
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+}
+<!DOCTYPE html>
+<html lang="@culture.Name" dir="@(Context.Request.Query["rtl"] == "true" ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Subhu UI for ASP.NET Core</title>
+    <link rel="stylesheet" href="~/_content/Subhu.UI.AspNetCore/subhu-ui.css" />
+    <link rel="stylesheet" href="~/gallery.css" />
+</head>
+<body>
+    <nav aria-label="Variants">
+        <a href="~/">Light</a>
+        <a href="~/?dark=true">Dark</a>
+        <a href="~/?compact=true">Compact</a>
+        <a href="~/?rtl=true">Right to left</a>
+        <a href="~/?culture=en-IN">Indian numbers</a>
+        <a href="~/?culture=de-DE">German numbers</a>
+        <a href="~/Contact">MVC view</a>
+    </nav>
+    <subhu-theme palette="@(dark ? SubhuPalette.Dark : SubhuPalette.Light)" density="@(compact ? SubhuDensity.Compact : SubhuDensity.Comfortable)">
+        <main>
+            @RenderBody()
+        </main>
+        <subhu-toast-host />
+    </subhu-theme>
+    <subhu-scripts />
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

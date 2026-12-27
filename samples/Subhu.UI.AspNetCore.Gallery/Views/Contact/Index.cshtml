@@ -1,0 +1,16 @@
+@model ContactForm
+@{
+    Layout = "/Pages/Shared/_Layout.cshtml";
+}
+
+<h1>MVC view</h1>
+<form asp-action="Index" method="post">
+    <subhu-text-box asp-for="Name" autofocus data-test="name" class="wide" />
+    <subhu-text-box asp-for="Pin" />
+    <subhu-combo-box asp-for="Topic" items="Html.GetEnumSelectList<Topic>()" />
+    <subhu-list-box asp-for="Offices" items="SampleData.CityItems" rows="5" />
+    <div class="row">
+        <subhu-button type="submit" kind="Primary">Send</subhu-button>
+    </div>
+</form>
+<subhu-validation-message severity="Success" text="@(ViewData["Received"] as string)" />

@@ -15,7 +15,8 @@ tested with NVDA, JAWS or Narrator, and no conformance level is claimed. This is
 ## What you must do
 
 - Give every editor a label. In Windows Forms, put a `SubhuLabel` directly before the editor in the tab order, or set
-  `AccessibleName`. In Blazor, set `Label` or `aria-label`.
+  `AccessibleName`. In Blazor, set `Label` or `aria-label`. In ASP.NET Core, the label comes from
+  the model or from `label`. In Angular, set `label` or `ariaLabel`.
 - Do not put information that is needed only in a tooltip.
 - In a dialog about something that cannot be undone, make the safe answer the default.
 - Do not use a toast for something the user must act on.
@@ -36,6 +37,8 @@ SubhuUI.SetKeyboardNavigation(signInForm, false);
 ```
 
 ### All controls
+
+"Blazor" in this table also means ASP.NET Core and Angular.
 
 | Control | Keys |
 |---|---|
@@ -74,9 +77,12 @@ SubhuText.Provider = (key, culture) => (culture.TwoLetterISOLanguageName, key) s
 };
 ```
 
+In Angular, use `LOCALE_ID` for numbers and `provideSubhuTexts` for texts. See
+[Angular components](angular-controls.md#languages).
+
 `SubhuTextKey` lists all texts. Texts such as `OutOfRange` have placeholders (`{0}`), which a translation must keep. Your own
 captions and messages are not affected.
 
-For right-to-left languages, set `RightToLeft` on the form, or `dir="rtl"` on an element around the Blazor components.
+For right-to-left languages, set `RightToLeft` on the form, or `dir="rtl"` on an element around the web components.
 
 Dates use the Gregorian calendar. Other calendars, such as Bikram Sambat, are not supported.

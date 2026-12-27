@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <RootNamespace>Subhu.UI.AspNetCore</RootNamespace>
+    <Description>Accessible, themed tag helpers for ASP.NET Core MVC and Razor Pages: text, masked, numeric, date and time editors, buttons, lists, combo boxes, dialogs and toasts, with model validation, density and dark palette support.</Description>
+    <PackageTags>subhu;ui;aspnetcore;mvc;razor-pages;tag-helpers;editors</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Subhu.UI.Core/Subhu.UI.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    The web suites share one style sheet. A linked file is not served while developing, so it is copied before each build. The
+    copy is not in source control. The item is added by the target, because the file does not exist before the first build.
+  -->
+  <ItemGroup>
+    <Content Remove="wwwroot/subhu-ui.css" />
+  </ItemGroup>
+  <Target Name="CopySharedStyleSheet" BeforeTargets="DispatchToInnerBuilds;ResolveStaticWebAssetsConfiguration;AssignTargetPaths">
+    <Copy SourceFiles="../Subhu.UI.Blazor/wwwroot/subhu-ui.css" DestinationFolder="wwwroot" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <Content Include="wwwroot/subhu-ui.css" />
+    </ItemGroup>
+  </Target>
+
+</Project>

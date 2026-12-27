@@ -10,3 +10,10 @@ artifacts/
 local/
 # Local tool settings
 .claude/
+# Copied from Subhu.UI.Blazor by the build
+src/Subhu.UI.AspNetCore/wwwroot/subhu-ui.css
+# Angular
+node_modules/
+.angular/
+src/Subhu.UI.Angular/dist/
+src/Subhu.UI.Angular/projects/ui/subhu-ui.css

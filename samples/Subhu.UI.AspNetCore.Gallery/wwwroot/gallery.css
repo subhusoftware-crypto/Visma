@@ -1,0 +1,55 @@
+body {
+  margin: 0;
+  background: var(--vui-background);
+  color: var(--vui-text);
+  font: 15px/1.4 system-ui, sans-serif;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 24px;
+  background: var(--vui-accent);
+}
+
+nav a {
+  color: var(--vui-on-accent);
+}
+
+main {
+  max-width: 900px;
+  padding: 8px 24px 48px;
+}
+
+.vui-theme {
+  min-height: calc(100vh - 45px);
+}
+
+main > form,
+section {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px 32px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+#state {
+  display: block;
+  margin-top: 24px;
+  color: var(--vui-text-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}

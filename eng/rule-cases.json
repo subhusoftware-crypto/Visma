@@ -1,0 +1,78 @@
+{
+  "formats": {
+    "en-US": { "decimal": ".", "group": ",", "groupSizes": [3], "negative": "-", "date": "/", "time": ":" },
+    "en-IN": { "decimal": ".", "group": ",", "groupSizes": [3, 2], "negative": "-", "date": "/", "time": ":" },
+    "de-DE": { "decimal": ",", "group": ".", "groupSizes": [3], "negative": "-", "date": ".", "time": ":" }
+  },
+  "parse": [
+    { "culture": "en-US", "text": "", "places": 2, "value": null },
+    { "culture": "en-US", "text": "  ", "places": 2, "value": null },
+    { "culture": "en-US", "text": "1,234.5", "places": 2, "value": "1234.50" },
+    { "culture": "en-US", "text": "1.005", "places": 2, "value": "1.01" },
+    { "culture": "en-US", "text": "-1.005", "places": 2, "value": "-1.01" },
+    { "culture": "en-US", "text": "2.5", "places": 0, "value": "3" },
+    { "culture": "en-US", "text": "5-", "places": 0, "value": "-5" },
+    { "culture": "en-US", "text": "+7", "places": 0, "value": "7" },
+    { "culture": "en-US", "text": ".5", "places": 1, "value": "0.5" },
+    { "culture": "en-US", "text": "5.", "places": 1, "value": "5.0" },
+    { "culture": "en-US", "text": "12345678901234567890.12", "places": 2, "value": "12345678901234567890.12" },
+    { "culture": "en-US", "text": "abc", "places": 0, "error": "number" },
+    { "culture": "en-US", "text": "1.2.3", "places": 2, "error": "number" },
+    { "culture": "en-US", "text": "1.5,6", "places": 2, "error": "number" },
+    { "culture": "en-US", "text": "1e5", "places": 0, "error": "number" },
+    { "culture": "en-US", "text": "-", "places": 0, "error": "number" },
+    { "culture": "en-US", "text": "11", "places": 0, "minimum": "0", "maximum": "10", "error": "range" },
+    { "culture": "en-US", "text": "0.4", "places": 0, "minimum": "0.5", "error": "range" },
+    { "culture": "en-US", "text": "10", "places": 0, "minimum": "0", "maximum": "10", "value": "10" },
+    { "culture": "en-IN", "text": "12,34,567.5", "places": 2, "value": "1234567.50" },
+    { "culture": "de-DE", "text": "1.234,5", "places": 2, "value": "1234.50" }
+  ],
+  "format": [
+    { "culture": "en-US", "value": "1234567.5", "places": 2, "grouped": true, "text": "1,234,567.50" },
+    { "culture": "en-US", "value": "1234567.5", "places": 2, "grouped": false, "text": "1234567.50" },
+    { "culture": "en-US", "value": "-1234", "places": 0, "grouped": true, "text": "-1,234" },
+    { "culture": "en-US", "value": "0", "places": 2, "grouped": true, "text": "0.00" },
+    { "culture": "en-US", "value": "123", "places": 0, "grouped": true, "text": "123" },
+    { "culture": "en-US", "value": null, "places": 2, "grouped": true, "text": "" },
+    { "culture": "en-IN", "value": "1234567.5", "places": 2, "grouped": true, "text": "12,34,567.50" },
+    { "culture": "de-DE", "value": "1234567.5", "places": 2, "grouped": true, "text": "1.234.567,50" }
+  ],
+  "step": [
+    { "value": null, "up": true, "increment": "1", "places": 0, "result": "1" },
+    { "value": "1.5", "up": true, "increment": "0.5", "places": 2, "result": "2.00" },
+    { "value": "0.1", "up": true, "increment": "0.2", "places": 1, "result": "0.3" },
+    { "value": "9.8", "up": true, "increment": "0.5", "places": 1, "maximum": "10", "result": "10" },
+    { "value": "0.2", "up": false, "increment": "0.5", "places": 1, "minimum": "0", "result": "0" },
+    { "value": "500", "up": false, "increment": "1", "places": 0, "maximum": "10", "result": "9" }
+  ],
+  "mask": [
+    { "mask": "(000) 000-0000", "text": "5551234567", "result": "(555) 123-4567", "complete": true },
+    { "mask": "(000) 000-0000", "text": "(555) 123-4567", "result": "(555) 123-4567", "complete": true },
+    { "mask": "(000) 000-0000", "text": "55", "result": "(55", "complete": false },
+    { "mask": "(000) 000-0000", "text": "5551", "result": "(555) 1", "complete": false },
+    { "mask": "(000) 000-0000", "text": "5a5b5", "result": "(555", "complete": false },
+    { "mask": "(000) 000-0000", "text": "", "result": "", "complete": false },
+    { "mask": "(000) 000-0000", "text": "55512345678", "result": "(555) 123-4567", "complete": true },
+    { "mask": ">LL<LL", "text": "abCD", "result": "ABcd", "complete": true },
+    { "mask": "00-99", "text": "12", "result": "12", "complete": true },
+    { "mask": "00-99", "text": "123", "result": "12-3", "complete": true },
+    { "mask": "\\A-000", "text": "123", "result": "A-123", "complete": true },
+    { "mask": "00/00/0000", "text": "15012026", "result": "15/01/2026", "complete": true }
+  ],
+  "filter": [
+    { "item": "Kathmandu", "query": "MAN", "mode": "Contains", "match": true },
+    { "item": "Kathmandu", "query": "man", "mode": "StartsWith", "match": false },
+    { "item": "Kathmandu", "query": "kath", "mode": "StartsWith", "match": true },
+    { "item": "Málaga", "query": "mala", "mode": "StartsWith", "match": true },
+    { "item": "काठमाडौं", "query": "काठ", "mode": "Contains", "match": true },
+    { "item": "किताब", "query": "क", "mode": "Contains", "match": true, "dotnetMatch": false },
+    { "item": "किताब", "query": "कु", "mode": "Contains", "match": false },
+    { "item": "Pokhara", "query": "", "mode": "Contains", "match": true }
+  ],
+  "theme": {
+    "light": "color-scheme:light;--vui-background:#F5F7F8;--vui-surface:#FFFFFF;--vui-text:#17252B;--vui-text-muted:#52636B;--vui-border:#D3DCE0;--vui-border-strong:#76878F;--vui-accent:#0F6B7A;--vui-accent-hover:#0B5461;--vui-accent-subtle:#DCEFF2;--vui-on-accent:#FFFFFF;--vui-disabled-surface:#EBEFF1;--vui-disabled-text:#7A8990;--vui-info:#1F66B5;--vui-success:#1E7B4A;--vui-warning:#8A5A00;--vui-error:#B3261E;",
+    "dark": "color-scheme:dark;--vui-background:#10181B;--vui-surface:#182327;--vui-text:#E6EEF0;--vui-text-muted:#A3B3B9;--vui-border:#2E3E44;--vui-border-strong:#72868E;--vui-accent:#5CC4D4;--vui-accent-hover:#82D4E1;--vui-accent-subtle:#1F4249;--vui-on-accent:#0B1A1D;--vui-disabled-surface:#202C31;--vui-disabled-text:#7D8F96;--vui-info:#8CBEF5;--vui-success:#6FD39B;--vui-warning:#F0BE5C;--vui-error:#FF9A8F;",
+    "comfortable": "--vui-control-height:32px;--vui-padding:10px;--vui-radius:4px;--vui-spacing:8px;",
+    "compact": "--vui-control-height:26px;--vui-padding:8px;--vui-radius:3px;--vui-spacing:6px;"
+  }
+}

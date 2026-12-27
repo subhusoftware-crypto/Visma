@@ -4,13 +4,16 @@
     <Project Path="src/Subhu.UI.WinForms/Subhu.UI.WinForms.csproj" />
     <Project Path="src/Subhu.UI.WinForms.Grid/Subhu.UI.WinForms.Grid.csproj" />
     <Project Path="src/Subhu.UI.Blazor/Subhu.UI.Blazor.csproj" />
+    <Project Path="src/Subhu.UI.AspNetCore/Subhu.UI.AspNetCore.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Subhu.UI.WinForms.Gallery/Subhu.UI.WinForms.Gallery.csproj" />
     <Project Path="samples/Subhu.UI.Blazor.Gallery/Subhu.UI.Blazor.Gallery.csproj" />
     <Project Path="samples/Subhu.UI.Blazor.Gallery.Client/Subhu.UI.Blazor.Gallery.Client.csproj" />
+    <Project Path="samples/Subhu.UI.AspNetCore.Gallery/Subhu.UI.AspNetCore.Gallery.csproj" />
   </Folder>
   <Folder Name="/eng/">
     <Project Path="eng/WinFormsChecks/WinFormsChecks.csproj" />
+    <Project Path="eng/WebChecks/WebChecks.csproj" />
   </Folder>
 </Solution>

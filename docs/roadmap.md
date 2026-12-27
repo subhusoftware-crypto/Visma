@@ -3,12 +3,12 @@
 A phase starts when the one before it is released and in use. There are no dates. A control moves forward when an
 application needs it, not to match the list of another vendor.
 
-**Cost** is the effort to build a control and keep it working on both platforms, compared with the other controls here:
+**Cost** is the effort to build a control and keep it working on all platforms, compared with the other controls here:
 S (small) to XL (a product of its own).
 
 ## Phase 1: foundation (0.1 to 1.0)
 
-Built in 0.1.0-preview.1, for both platforms:
+Built in 0.1.0-preview.1, for Windows Forms, Blazor, ASP.NET Core and Angular:
 
 | Control | Cost |
 |---|---|
@@ -30,11 +30,11 @@ Before 1.0:
 - Check the name in trademark registers and choose the nuget.org owner. See [Packaging](packaging.md#publish).
 - Test in the Visual Studio designer and Toolbox (Windows Forms).
 - Test with Narrator and NVDA, and at 150% and 200% scaling on more than one screen.
-- Test Blazor in Firefox and Safari. Only a Chromium browser has been used.
+- Test the web suites in Firefox and Safari. Only a Chromium browser has been used.
 - Remove the light scroll bars of the dark palette in Windows Forms, also without `SetColorMode`.
 - Use the packages in one real screen on each platform, then freeze the API.
 
-**Depends on:** .NET 10 and 11 only. **Main risk:** an API that is hard to change later. The preview versions exist to find
+**Depends on:** .NET 10 and 11 and, for its suite, Angular 22. **Main risk:** an API that is hard to change later. The preview versions exist to find
 such mistakes.
 
 ## Phase 2: application frame (1.x)
@@ -46,7 +46,7 @@ such mistakes.
 | Tabs | M | Done for Windows Forms |
 | Menu, context menu, navigation panel | M | Menu and context menu are done for Windows Forms |
 | Toolbar | M | |
-| File upload | M | Blazor first: Windows has its own file dialog |
+| File upload | M | Web first: Windows has its own file dialog |
 | Tree view | L | Needs virtual scrolling for large trees |
 | Combo box with virtual scrolling and server search | M | Now all rows are rendered |
 | Calendar (month view), date range | M | Also replaces the calendar popup of Windows |
@@ -57,7 +57,7 @@ such mistakes.
 
 | Control | Cost | Notes |
 |---|---|---|
-| Data grid | XL | Done for Windows Forms, in `Subhu.UI.WinForms.Grid`, on the standard `DataGridView`. `Subhu.UI.Blazor.Grid` is open |
+| Data grid | XL | Done for Windows Forms, in `Subhu.UI.WinForms.Grid`, on the standard `DataGridView`. A grid for the web suites is open |
 | Grouping, frozen columns, saved layouts | L | After the grid is used in an application |
 | Print and export of a grid | L | |
 | Tree grid | L | Built on the grid, after it is stable |
@@ -99,7 +99,7 @@ These have no phase. Each can cost as much as everything above.
 
 - Windows Forms uses only .NET and Windows Forms from Microsoft: no third-party controls. See the
   [design](superpowers/specs/2026-12-27-own-winforms-design.md).
-- A control is released on both platforms, or its page says why not.
+- A control is released on all platforms, or its page says why not.
 - A control is released only with keyboard support, a screen reader name, both palettes, both densities, right-to-left layout,
   documentation and an example.
 - At most one XL control is in progress at a time.

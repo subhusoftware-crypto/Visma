@@ -1,0 +1,31 @@
+{
+  "name": "@subhu/ui-angular",
+  "version": "0.1.0-preview.1",
+  "description": "Accessible, themed Angular components: text, masked, numeric, date and time editors, buttons, lists, combo boxes, dialogs and toasts, with forms, density and dark palette support.",
+  "license": "MIT",
+  "author": "Subhu Software ICE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/subhusoftware-crypto/Visma.git",
+    "directory": "src/Subhu.UI.Angular"
+  },
+  "keywords": [
+    "subhu",
+    "ui",
+    "angular",
+    "components",
+    "editors"
+  ],
+  "peerDependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./subhu-ui.css": "./subhu-ui.css"
+  }
+}

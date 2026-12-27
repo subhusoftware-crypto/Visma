@@ -1,0 +1,32 @@
+{
+  "name": "subhu-ui-angular-workspace",
+  "version": "0.1.0-preview.1",
+  "scripts": {
+    "styles": "node -e \"fs.copyFileSync('../Subhu.UI.Blazor/wwwroot/subhu-ui.css', 'projects/ui/subhu-ui.css')\"",
+    "build:ui": "npm run styles && ng build @subhu/ui-angular",
+    "build": "npm run build:ui && ng build gallery",
+    "start": "npm run build:ui && ng serve gallery",
+    "test": "ng test @subhu/ui-angular --watch=false",
+    "format": "prettier --write projects \"!projects/ui/subhu-ui.css\""
+  },
+  "private": true,
+  "packageManager": "npm@12.2.3",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
+}

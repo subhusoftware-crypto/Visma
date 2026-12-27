@@ -1,0 +1,76 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div class="columns">
+    <section>
+      <subhu-text-box formControlName="name" inputId="name" label="Name" placeholder="Company name" required />
+      <subhu-text-area
+        formControlName="notes"
+        label="Notes"
+        rows="2"
+        [maxLength]="200"
+        helpText="At most 200 characters"
+      />
+      <subhu-masked-text-box formControlName="phone" inputId="phone" label="Phone" mask="(000) 000-0000" />
+      <subhu-numeric-box
+        formControlName="amount"
+        inputId="amount"
+        label="Amount"
+        decimalPlaces="2"
+        thousandsSeparator
+        [min]="0"
+        [max]="1000000"
+        increment="0.5"
+      />
+      <subhu-date-picker formControlName="date" inputId="date" label="Date" />
+      <subhu-time-picker formControlName="time" inputId="time" label="Time" />
+      <subhu-text-box value="INV-0001" label="Number" readonly />
+    </section>
+    <section>
+      <subhu-combo-box
+        formControlName="unitId"
+        inputId="unit"
+        label="Unit"
+        [items]="units"
+        [itemText]="unitName"
+        [itemValue]="unitId"
+        placeholder="Choose a unit"
+      />
+      <subhu-auto-complete
+        formControlName="city"
+        inputId="city"
+        label="City"
+        [suggestions]="cities"
+        placeholder="Type a few letters"
+      />
+      <subhu-list-box formControlName="branch" inputId="branch" label="Branch" [items]="cities" rows="4" />
+      <subhu-check-box formControlName="taxable" inputId="taxable" label="Taxable" />
+      <subhu-radio-group formControlName="payment" inputId="payment" label="Payment" [options]="payments" />
+      <div class="row">
+        <subhu-badge>Draft</subhu-badge>
+        <subhu-badge severity="success">Posted</subhu-badge>
+        <subhu-badge severity="warning">Due</subhu-badge>
+        <subhu-badge severity="error">3</subhu-badge>
+      </div>
+      <subhu-progress-bar value="60" label="Import" />
+      <subhu-progress-bar indeterminate label="Sync" />
+    </section>
+  </div>
+  <div class="row">
+    <subhu-tool-tip #tip text="Saves the entry and keeps it open.">
+      <button subhuButton type="submit" id="save" kind="primary" [attr.aria-describedby]="tip.textId()"> Save </button>
+    </subhu-tool-tip>
+    <button subhuButton type="button" id="delete" kind="danger" (click)="confirming.set(true)"> Delete </button>
+    <subhu-split-button [actions]="exports" (pressed)="export()">Export</subhu-split-button>
+    <button subhuButton type="button" kind="subtle">More</button>
+    <button subhuButton type="button" busy>Working</button>
+    <button subhuButton type="button" disabled>Disabled</button>
+  </div>
+</form>
+<output id="state">{{ entry() | json }}</output>
+
+<subhu-dialog [(open)]="confirming" heading="Delete entry" severity="warning">
+  Delete this entry? You cannot undo this.
+  <ng-container subhuDialogFooter>
+    <button subhuButton type="button" kind="danger" (click)="delete()">Delete</button>
+    <button subhuButton type="button" autofocus (click)="confirming.set(false)">Cancel</button>
+  </ng-container>
+</subhu-dialog>
