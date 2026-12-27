@@ -377,20 +377,25 @@ internal static partial class Program
         {
             // The focus tint would change the colors at the edges of the letters.
             SubhuUI.Initialize(options => (options.Palette, options.EnableFocusAppearance) = (palette, false));
-            foreach (var alignment in Enum.GetValues<HorizontalAlignment>())
+            var cases =
+                from direction in new[] { RightToLeft.No, RightToLeft.Yes }
+                from alignment in Enum.GetValues<HorizontalAlignment>()
+                select (direction, alignment);
+            foreach (var (direction, alignment) in cases)
             {
                 var text = new SubhuTextBox { PlaceholderText = "Company name", TextAlign = alignment };
                 var area = new SubhuTextArea { PlaceholderText = "Notes" };
                 var other = new SubhuButton { Text = "Other" };
                 using var form = Show(text, area, other);
                 form.Location = Point.Empty; // Windows paints only what is on the screen.
+                form.RightToLeft = direction;
                 foreach (var editor in new SubhuTextBoxBase[] { text, area })
                 {
                     other.Focus();
                     var expected = HintPixels(editor, palette.TextMuted);
                     IsTrue(expected.Count > 5, $"the hint has the color of the palette without the focus ({expected.Count} points)");
                     editor.Focus();
-                    IsTrue(HintPixels(editor, palette.TextMuted).SetEquals(expected), $"the hint is the same with the focus ({alignment})");
+                    IsTrue(HintPixels(editor, palette.TextMuted).SetEquals(expected), $"the hint is the same with the focus ({alignment}, right to left: {direction})");
 
                     WindowDriver.Press(Keys.I);
                     IsTrue(HintPixels(editor, palette.TextMuted).Count < expected.Count / 2, "typing removes the hint");
