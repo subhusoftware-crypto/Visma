@@ -66,11 +66,12 @@ internal static partial class WindowDriver
         }
     }
 
-    /// <summary>Copies the inside of a control as it was last painted.</summary>
+    /// <summary>Copies the inside of a control as it was last painted, without the text cursor.</summary>
     public static Bitmap Copy(Control control)
     {
         const int CopySource = 0x00CC0020;
         control.Update();
+        HideCaret(control.Handle);
         var picture = new Bitmap(control.ClientSize.Width, control.ClientSize.Height);
         using var source = control.CreateGraphics();
         using var target = Graphics.FromImage(picture);
@@ -79,6 +80,7 @@ internal static partial class WindowDriver
         BitBlt(to, 0, 0, picture.Width, picture.Height, from, 0, 0, CopySource);
         target.ReleaseHdc(to);
         source.ReleaseHdc(from);
+        ShowCaret(control.Handle);
         return picture;
     }
 
@@ -93,6 +95,14 @@ internal static partial class WindowDriver
 
     [LibraryImport("user32.dll")]
     private static partial nint GetFocus();
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool HideCaret(nint window);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool ShowCaret(nint window);
 
     [LibraryImport("gdi32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

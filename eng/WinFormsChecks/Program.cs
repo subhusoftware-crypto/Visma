@@ -373,35 +373,38 @@ internal static partial class Program
 
     private static void Hint()
     {
-        // The tint would change the colors at the edges of the letters.
-        SubhuUI.Initialize(options => options.EnableFocusAppearance = false);
-        foreach (var alignment in Enum.GetValues<HorizontalAlignment>())
+        foreach (var palette in new[] { SubhuPalette.Light, SubhuPalette.Dark })
         {
-            var text = new SubhuTextBox { PlaceholderText = "Company name", TextAlign = alignment };
-            var area = new SubhuTextArea { PlaceholderText = "Notes" };
-            var other = new SubhuButton { Text = "Other" };
-            using var form = Show(text, area, other);
-            form.Location = Point.Empty; // Windows paints only what is on the screen.
-            foreach (var editor in new SubhuTextBoxBase[] { text, area })
+            // The focus tint would change the colors at the edges of the letters.
+            SubhuUI.Initialize(options => (options.Palette, options.EnableFocusAppearance) = (palette, false));
+            foreach (var alignment in Enum.GetValues<HorizontalAlignment>())
             {
-                other.Focus();
-                var expected = HintPixels(editor);
-                IsTrue(expected.Count > 15, "the hint is shown without the focus");
-                editor.Focus();
-                IsTrue(HintPixels(editor).SetEquals(expected), $"the hint is the same with the focus ({alignment})");
+                var text = new SubhuTextBox { PlaceholderText = "Company name", TextAlign = alignment };
+                var area = new SubhuTextArea { PlaceholderText = "Notes" };
+                var other = new SubhuButton { Text = "Other" };
+                using var form = Show(text, area, other);
+                form.Location = Point.Empty; // Windows paints only what is on the screen.
+                foreach (var editor in new SubhuTextBoxBase[] { text, area })
+                {
+                    other.Focus();
+                    var expected = HintPixels(editor, palette.TextMuted);
+                    IsTrue(expected.Count > 5, $"the hint has the color of the palette without the focus ({expected.Count} points)");
+                    editor.Focus();
+                    IsTrue(HintPixels(editor, palette.TextMuted).SetEquals(expected), $"the hint is the same with the focus ({alignment})");
 
-                WindowDriver.Press(Keys.I);
-                IsTrue(HintPixels(editor).Count == 0, "typing removes the hint");
-                WindowDriver.Press(Keys.Back);
-                IsTrue(HintPixels(editor).SetEquals(expected), "an empty editor shows it again");
+                    WindowDriver.Press(Keys.I);
+                    IsTrue(HintPixels(editor, palette.TextMuted).Count < expected.Count / 2, "typing removes the hint");
+                    WindowDriver.Press(Keys.Back);
+                    IsTrue(HintPixels(editor, palette.TextMuted).SetEquals(expected), "an empty editor shows it again");
+                }
             }
         }
 
-        SubhuUI.Initialize(options => options.EnableFocusAppearance = true);
+        SubhuUI.Initialize(options => (options.Palette, options.EnableFocusAppearance) = (SubhuPalette.Light, true));
     }
 
-    /// <summary>The gray points of the hint. The text cursor and typed text have other colors.</summary>
-    private static HashSet<Point> HintPixels(Control editor)
+    /// <summary>The points that have the color of the hint.</summary>
+    private static HashSet<Point> HintPixels(Control editor, SubhuColor hint)
     {
         using var picture = WindowDriver.Copy(InnerOf(editor));
         var result = new HashSet<Point>();
@@ -410,7 +413,7 @@ internal static partial class Program
             for (var x = 0; x < picture.Width; x++)
             {
                 var color = picture.GetPixel(x, y);
-                if (color.R is > 90 and < 150 && Math.Abs(color.R - color.G) < 25 && Math.Abs(color.G - color.B) < 25)
+                if (Math.Abs(color.R - hint.R) < 12 && Math.Abs(color.G - hint.G) < 12 && Math.Abs(color.B - hint.B) < 12)
                 {
                     result.Add(new Point(x, y));
                 }

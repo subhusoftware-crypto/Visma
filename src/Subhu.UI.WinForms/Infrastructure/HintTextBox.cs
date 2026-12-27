@@ -1,8 +1,10 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Subhu.UI.WinForms.Infrastructure;
 
 /// <summary>
-/// A native text box that keeps its hint until something is typed. Windows Forms hides the hint as soon as the text box has the
-/// focus, so a form that starts in an empty text box would never show it.
+/// A native text box that paints its own hint. Windows Forms hides the hint as soon as the text box has the focus, so a form that
+/// starts in an empty text box would never show it. It also paints it in a gray that is hard to read on a dark background.
 /// </summary>
 internal sealed class HintTextBox : TextBox
 {
@@ -13,6 +15,15 @@ internal sealed class HintTextBox : TextBox
     // An input method shows its first characters here while the text is still empty.
     private bool _isComposing;
     private bool _wasEmpty = true;
+    private bool _hidesHint;
+
+    /// <summary>The hint. It is empty while Windows Forms paints, so that it does not paint the hint too.</summary>
+    [AllowNull]
+    public override string PlaceholderText
+    {
+        get => _hidesHint ? string.Empty : base.PlaceholderText;
+        set => base.PlaceholderText = value;
+    }
 
     protected override void OnTextChanged(EventArgs e)
     {
@@ -26,10 +37,19 @@ internal sealed class HintTextBox : TextBox
 
     protected override void WndProc(ref Message m)
     {
-        base.WndProc(ref m);
+        _hidesHint = m.Msg == WmPaint;
+        try
+        {
+            base.WndProc(ref m);
+        }
+        finally
+        {
+            _hidesHint = false;
+        }
+
         switch (m.Msg)
         {
-            case WmPaint when Focused && !_isComposing && TextLength == 0 && PlaceholderText.Length > 0:
+            case WmPaint when !_isComposing && TextLength == 0 && PlaceholderText.Length > 0:
                 PaintHint();
                 break;
             case WmStartComposition:
@@ -42,13 +62,13 @@ internal sealed class HintTextBox : TextBox
 
     private void RefreshHint()
     {
-        if (Focused && PlaceholderText.Length > 0)
+        if (PlaceholderText.Length > 0)
         {
             Invalidate();
         }
     }
 
-    // The same place and color as Windows Forms uses without the focus, so that the hint does not move.
+    // The same place as in Windows Forms.
     private void PaintHint()
     {
         var isRightToLeft = RightToLeft == RightToLeft.Yes;
@@ -73,7 +93,7 @@ internal sealed class HintTextBox : TextBox
         NativeMethods.HideCaret(Handle);
         using (var graphics = CreateGraphics())
         {
-            TextRenderer.DrawText(graphics, PlaceholderText, Font, area, SystemColors.GrayText, BackColor, flags);
+            TextRenderer.DrawText(graphics, PlaceholderText, Font, area, Enabled ? ThemeColors.TextMuted : ThemeColors.DisabledText, BackColor, flags);
         }
 
         NativeMethods.ShowCaret(Handle);

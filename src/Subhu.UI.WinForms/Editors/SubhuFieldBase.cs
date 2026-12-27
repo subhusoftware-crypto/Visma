@@ -325,6 +325,7 @@ public abstract class SubhuFieldBase : ContainerControl, ISubhuEditor
     {
         _inner.BackColor = Enabled && !ReadOnly ? ThemeColors.EditorSurface(IsEntered) : ThemeColors.DisabledSurface;
         _inner.ForeColor = Enabled ? ThemeColors.Text : ThemeColors.DisabledText;
+        _inner.Invalidate(); // The color of the hint can change alone.
         Invalidate();
     }
 
