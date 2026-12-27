@@ -10,4 +10,5 @@
 - When you change an input rule, add a case to `eng/rule-cases.json` and change all suites.
 - Give every public member an XML comment and every new control an example in `docs`.
 - Check keyboard use, a screen reader name, both palettes, both densities and right-to-left layout.
-- Run `./eng/validate.ps1` before you open a pull request.
+- Run `./eng/validate.ps1` before you open a pull request. GitHub runs it again for every pull request and
+  every push to `main`.
