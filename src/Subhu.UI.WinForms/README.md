@@ -1,14 +1,24 @@
 # Subhu.UI.WinForms
 
-A framework for business applications on Windows Forms, built on DevExpress WinForms 26.2.3 for .NET 10 and .NET 11. It is a
-project reference, not a package, and DevExpress needs its own license.
+Themed Windows Forms controls for .NET 10 and .NET 11, without third-party dependencies: text, password, masked, numeric, date and time editors, combo box, autocomplete, F1 lookup,
+list box, check box, radio button, switch, buttons, panels, group boxes, tabs, menus, a base form with validation, labels, badges, progress bars, tooltips, dialogs and toasts.
 
-| Folder | Contents |
-|---|---|
-| `SubhuUI.cs`, `SubhuUiOptions.cs` | Setup for the whole application |
-| `Appearance` | The few colors that the skin does not provide |
-| `Behaviors` | Behavior that several controls share |
-| `Controls` | The controls |
+```csharp
+using Subhu.UI;
+using Subhu.UI.WinForms;
 
-Start with [Getting started](../../docs/getting-started.md). The controls are described in
-[Windows Forms controls](../../docs/winforms-controls.md).
+// Once, before the first form.
+SubhuUI.Initialize(options => options.Palette = SubhuPalette.Dark);
+
+var amount = new SubhuNumericBox { DecimalPlaces = 2, Minimum = 0, Value = 12.5m };
+var save = new SubhuButton { Text = "&Save", Kind = SubhuButtonKind.Primary };
+save.Click += (_, _) => SubhuToast.Show(this, "The entry was saved.", SubhuSeverity.Success);
+```
+
+- Enter moves between editors, and the editor with the focus is tinted. Both can be turned off.
+- Empty numbers, dates and times are `null`.
+- Editors show an error for text they cannot read and keep the last valid value.
+- Light and dark palettes, two densities, high contrast, right-to-left and replaceable texts.
+
+Preview: the API can change until 1.0. Not yet tested in the Visual Studio designer. .NET Framework is not supported.
+Documentation: https://github.com/subhusoftware-crypto/Visma. License: MIT.

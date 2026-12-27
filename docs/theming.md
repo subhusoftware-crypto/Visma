@@ -1,41 +1,16 @@
 # Theming
 
-## Windows Forms
-
-DevExpress skins paint the controls. `SubhuUI.Initialize` chooses the skin and sets a few things for the whole application:
-
-| Option | Default | Effect |
-|---|---|---|
-| `Theme` | `Standard` | `Standard`: light with dark blue group captions. `Light` and `Dark`: everything follows the skin |
-| `Density` | `Compact` | `Compact` or `Comfortable` skin sizes |
-| `FontFamily`, `FontSize` | Bookman Old Style, 11 | The font of all controls. Segoe UI is used when the font is not installed |
-| `EnableFocusAppearance` | `true` | The editor with the focus has a tinted background. Not in Windows high contrast themes |
-| `EnableKeyboardNavigation` | `true` | See [Keyboard](accessibility.md#keyboard) |
-
-The skin is WXI, with the palettes Calmness, Clearness and Darkness.
-
-A later call keeps the settings that it does not change, and open forms follow:
-
-```csharp
-SubhuUI.Initialize(options => options.Theme = SubhuTheme.Dark);
-```
-
-- An editor with its own `Properties.AppearanceFocused` color keeps it.
-- Do not set fixed colors on controls. Use `DXSkinColors`, or `SubhuButton.Kind`, so that dark themes work.
-- Forms, menus and other DevExpress controls follow the skin and the font. Standard Windows Forms controls do not.
-- `SubhuPalette` does not change the Windows Forms controls.
-
-## Blazor
-
-The Blazor suite takes its colors from a `SubhuPalette` and its sizes from a `SubhuDensity`. There are two palettes, `Light` and
+Both suites take their colors from a `SubhuPalette` and their sizes from a `SubhuDensity`. There are two palettes, `Light` and
 `Dark`, and two densities:
 
 | Density | Control height | Padding | Radius | Spacing |
 |---|---|---|---|---|
-| `Comfortable` (default) | 32 | 10 | 4 | 8 |
+| `Comfortable` | 32 | 10 | 4 | 8 |
 | `Compact` | 26 | 8 | 3 | 6 |
 
-### Your own colors
+`Comfortable` is the default, except with `SubhuUI.Initialize`. Sizes are logical pixels. On Windows they scale with the screen's DPI.
+
+## Your own colors
 
 A palette is a record, so change only what you need:
 
@@ -50,7 +25,30 @@ var brand = SubhuPalette.Light with
 
 Text needs a contrast of at least 4.5 to 1. Check a pair with `brand.Accent.ContrastWith(brand.OnAccent)`.
 
-### Use a palette
+## Windows Forms
+
+```csharp
+ApplicationConfiguration.Initialize();
+Application.SetColorMode(SystemColorMode.Dark); // for the standard controls
+SubhuUI.Initialize(options => options.Palette = SubhuPalette.Dark);
+```
+
+| Option | Default | Effect |
+|---|---|---|
+| `Palette` | `SubhuPalette.Light` | The colors |
+| `Density` | `Compact` | The sizes |
+| `FontFamily`, `FontSize` | Bookman Old Style, 11 | The font of forms that do not set their own. Segoe UI is used when it is not installed |
+| `EnableFocusAppearance` | `true` | The editor with the focus has a tinted background |
+| `EnableKeyboardNavigation` | `true` | See [Keyboard](accessibility.md#keyboard) |
+
+Call it on the UI thread before the first form. A later call keeps the settings that it does not change, and open forms follow.
+Only the font must stay the same: Windows Forms cannot change it after the first window, so `Initialize` throws an exception.
+
+To set only colors and sizes, call `SubhuTheme.Apply(palette, density)` instead. When Windows uses a high contrast theme,
+controls use the system colors and no focus color. Derive
+forms from `SubhuForm` to give them the background of the palette. Standard menus and toolbars get its colors too.
+
+## Blazor
 
 Without code, the style sheet uses the light palette. Wrap the content in a provider to change it:
 
@@ -85,4 +83,6 @@ The styles are one static file instead of isolated CSS, because an application m
 
 ## Known limits
 
+- Windows Forms: the calendar popup and scroll bars are drawn by Windows and stay light with the dark palette, unless the
+  application also uses `SetColorMode`.
 - Blazor: the browser draws the date and time popups. They follow the light or dark setting of the palette, not its colors.

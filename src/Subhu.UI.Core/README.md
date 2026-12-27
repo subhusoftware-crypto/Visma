@@ -3,7 +3,10 @@
 Design tokens, control sizes, texts and input rules shared by the Subhu UI control suites. It has no controls and no
 dependencies.
 
-You normally install `Subhu.UI.Blazor` instead, and it brings this package. The Windows Forms framework also uses it.
+You normally install one of these instead, and they bring this package:
+
+- `Subhu.UI.WinForms` for Windows Forms
+- `Subhu.UI.Blazor` for Blazor
 
 ```csharp
 using Subhu.UI;

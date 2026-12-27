@@ -5,27 +5,14 @@
 | Folder | Contents |
 |---|---|
 | `src/Subhu.UI.Core` | Code used by both platforms. No UI framework. |
-| `src/Subhu.UI.Blazor` | The Blazor suite |
-| `src/Subhu.UI.WinForms` | The Windows Forms framework. It is not packed. |
-| `eng/DevExpress.props` | The DevExpress version, folder and references |
-| `eng/WinFormsChecks` | A program that checks the Windows Forms controls |
+| `src/Subhu.UI.WinForms`, `src/Subhu.UI.Blazor` | The control suites. They do not reference each other. |
+| `eng/WinFormsChecks` | A program that checks the behavior of the Windows Forms controls |
 | `samples` | The galleries. They are not packed. |
 | `eng/validate.ps1` | Builds, packs and checks. It publishes nothing. |
 
 The package ID, assembly name and folder name are equal. The namespace is also equal, except that types of `Subhu.UI.Core` are
-in `Subhu.UI`, and the Windows Forms controls are in `Subhu.UI.WinForms.Controls`.
-
-## Windows Forms
-
-`Subhu.UI.WinForms` references the assemblies of the DevExpress installer. A package cannot name them as a dependency and must not
-contain them, so applications use a project reference. A private package is possible later, if it depends on the DevExpress
-packages of a licensed feed.
-
-- To change the DevExpress version, edit only `eng/DevExpress.props`. The build stops when another version is installed. An
-  application must use the same version.
-- The DevExpress license is checked when you build. The key is in the user profile and never in this repository.
-- An application is delivered with the DevExpress assemblies in its output folder. Which files may be redistributed is in the
-  DevExpress license agreement.
+in `Subhu.UI`. A large control gets its own package later, such as `Subhu.UI.WinForms.Grid`, so that an application with
+only a text box does not carry a grid.
 
 ## Metadata
 
@@ -48,9 +35,8 @@ A target framework is added when the checks pass on it, and removed in a minor v
 ./eng/validate.ps1
 ```
 
-It builds in Release, checks the Windows Forms controls, compares the style sheet with the design tokens, packs into
-`artifacts/packages`, checks the contents and dependencies of each package, and builds a Blazor app that uses the new packages on
-both frameworks. It needs DevExpress.
+It builds in Release, checks the Windows Forms controls, compares the style sheet with the design tokens, packs into `artifacts/packages`, checks the contents and
+dependencies of each package, and builds a Windows Forms and a Blazor app that use the new packages on both frameworks.
 
 ## Publish
 

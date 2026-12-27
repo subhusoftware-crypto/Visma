@@ -1,6 +1,6 @@
 # DevExpress-based Subhu.UI.WinForms
 
-Date: 2026-12-27. Status: approach chosen by the owner ("Replace the open suite").
+Date: 2026-12-27. Status: **replaced on the same day** by [own controls for Windows Forms](2026-12-27-own-winforms-design.md). Kept for history.
 
 ## Intent
 

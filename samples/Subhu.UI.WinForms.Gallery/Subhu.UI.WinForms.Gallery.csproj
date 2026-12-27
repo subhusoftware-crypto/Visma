@@ -1,8 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The form inherits from a DevExpress type, so the application needs the DevExpress references as well. -->
-  <Import Project="../../eng/DevExpress.props" />
-
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFrameworks>net11.0-windows;net10.0-windows</TargetFrameworks>

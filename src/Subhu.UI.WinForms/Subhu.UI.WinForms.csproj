@@ -1,15 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <Import Project="../../eng/DevExpress.props" />
-
   <PropertyGroup>
     <TargetFrameworks>net10.0-windows;net11.0-windows</TargetFrameworks>
     <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RootNamespace>Subhu.UI.WinForms</RootNamespace>
-    <Description>Business application controls for Windows Forms, built on DevExpress WinForms.</Description>
-    <!-- A package cannot depend on assemblies of the DevExpress installer and must not contain them. Use a project reference. -->
-    <IsPackable>false</IsPackable>
+    <Description>Themed Windows Forms controls: text, password, masked, numeric, date and time editors, buttons, panels, group boxes, lists, combo boxes, F1 lookup, tabs, menus, forms, dialogs and toasts, with validation, density and dark palette support.</Description>
+    <PackageTags>subhu;ui;winforms;windows-forms;controls;editors</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

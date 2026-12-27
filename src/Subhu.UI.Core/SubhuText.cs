@@ -32,6 +32,11 @@ public enum SubhuTextKey
     Error,
     Notifications,
     Busy,
+    PasswordShown,
+    PasswordHidden,
+    Search,
+    SearchFailed,
+    ChooseFromList,
 #pragma warning restore CS1591
 }
 

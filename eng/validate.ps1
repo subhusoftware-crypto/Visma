@@ -1,16 +1,15 @@
 #Requires -Version 7.4
 <#
 .SYNOPSIS
-    Builds and checks Subhu UI and packs Subhu.UI.Core and Subhu.UI.Blazor. It publishes nothing.
+    Builds, packs and checks the Subhu UI packages. It publishes nothing.
 .DESCRIPTION
     1. Builds the solution in Release. Warnings are errors.
     2. Checks the behavior of the Windows Forms controls on both frameworks. Forms open outside the screen.
     3. Checks that the defaults in subhu-ui.css equal the values in Subhu.UI.Core.
     4. Packs the packages into artifacts/packages. The SDK also validates the public API across frameworks.
     5. Checks what is inside each package.
-    6. Builds a Blazor app that uses the packages from artifacts/packages.
-    The script deletes and recreates artifacts/packages and artifacts/consumer. Run it on Windows with
-    DevExpress 26.2.3 installed.
+    6. Builds a Windows Forms app and a Blazor app that use the packages from artifacts/packages.
+    The script deletes and recreates artifacts/packages and artifacts/consumer. Run it on Windows.
 #>
 [CmdletBinding()]
 param()
@@ -22,7 +21,7 @@ $PSNativeCommandUseErrorActionPreference = $true
 $root = Split-Path $PSScriptRoot
 $packages = Join-Path $root 'artifacts/packages'
 $consumer = Join-Path $root 'artifacts/consumer'
-$ids = 'Subhu.UI.Core', 'Subhu.UI.Blazor'
+$ids = 'Subhu.UI.Core', 'Subhu.UI.WinForms', 'Subhu.UI.Blazor'
 
 function Write-Step([string] $Text) { Write-Host "`n== $Text" -ForegroundColor Cyan }
 
@@ -86,9 +85,10 @@ foreach ($id in $ids) {
         $zip.Dispose()
     }
 
+    $suffix = $id -eq 'Subhu.UI.WinForms' ? '-windows7.0' : ''
     $required = @('README.md', 'icon.png')
     foreach ($framework in 'net10.0', 'net11.0') {
-        $required += "lib/$framework/$id.dll", "lib/$framework/$id.xml"
+        $required += "lib/$framework$suffix/$id.dll", "lib/$framework$suffix/$id.xml"
     }
     if ($id -eq 'Subhu.UI.Blazor') { $required += 'staticwebassets/subhu-ui.css', 'staticwebassets/subhu-ui.js' }
     foreach ($entry in $required) { Assert-That ($entry -in $entries) "$id does not contain $entry." }
@@ -101,9 +101,9 @@ foreach ($id in $ids) {
     Write-Host "$id $version depends on: $($dependencies.Count ? ($dependencies -join ', ') : 'nothing')"
 }
 
-Write-Step 'Use the packages in a new project'
+Write-Step 'Use the packages in new projects'
 $null = New-Item $consumer -ItemType Directory -Force
-# Empty files stop the settings of this repository from reaching the consumer project. The separate package folder
+# Empty files stop the settings of this repository from reaching the consumer projects. The separate package folder
 # makes sure that the packages just built are used, not older ones with the same version.
 '<Project />' | Set-Content (Join-Path $consumer 'Directory.Build.props')
 @"
@@ -116,6 +116,24 @@ $null = New-Item $consumer -ItemType Directory -Force
   </packageSourceMapping>
 </configuration>
 "@ | Set-Content (Join-Path $consumer 'nuget.config')
+
+$forms = New-Item (Join-Path $consumer 'FormsApp') -ItemType Directory
+@"
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>WinExe</OutputType><TargetFrameworks>net10.0-windows;net11.0-windows</TargetFrameworks>
+    <UseWindowsForms>true</UseWindowsForms><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup>
+  <ItemGroup><PackageReference Include="Subhu.UI.WinForms" Version="$version" /></ItemGroup>
+</Project>
+"@ | Set-Content (Join-Path $forms 'FormsApp.csproj')
+@'
+using Subhu.UI;
+using Subhu.UI.WinForms;
+
+SubhuUI.Initialize(options => options.Palette = SubhuPalette.Dark);
+using var form = new Form();
+form.Controls.Add(new SubhuNumericBox { DecimalPlaces = 2, Value = 1.5m });
+return form.Controls.Count - 1;
+'@ | Set-Content (Join-Path $forms 'Program.cs')
 
 $web = New-Item (Join-Path $consumer 'WebApp') -ItemType Directory
 @"
@@ -145,6 +163,10 @@ app.Run();
 @code { private string? _name; }
 '@ | Set-Content (Join-Path $web 'App.razor')
 
+foreach ($framework in 'net10.0-windows', 'net11.0-windows') {
+    dotnet run --project $forms -f $framework -v quiet
+    Write-Host "FormsApp ran on $framework."
+}
 foreach ($framework in 'net10.0', 'net11.0') {
     $output = Join-Path $consumer "publish/$framework"
     dotnet publish $web -f $framework -o $output -v quiet --nologo
