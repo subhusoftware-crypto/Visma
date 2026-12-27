@@ -11,7 +11,7 @@ namespace Subhu.UI.WinForms.Checks;
 
 /// <summary>
 /// Checks the behavior of the controls and returns the number of failures. With a folder as argument, it also saves pictures
-/// of the gallery in each palette and density.
+/// of the gallery in each palette and density. The checks run on their own desktop, the pictures are taken on the normal one.
 /// </summary>
 internal static partial class Program
 {
@@ -36,6 +36,19 @@ internal static partial class Program
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         ApplicationConfiguration.Initialize();
+        if (!OwnDesktop.IsActive)
+        {
+            var isPart = args is [WithoutInitialize or MissingFont or Memory or Grid];
+            var failures = OwnDesktop.Run(isPart ? args[0] : "");
+            if (!isPart && args is [var folder])
+            {
+                // Windows composes only the desktop that is shown.
+                SavePictures(folder);
+            }
+
+            return failures;
+        }
+
         if (args is [WithoutInitialize])
         {
             Run("Without Initialize, Enter and the focus color stay as in Windows", BeforeInitialize);
@@ -82,11 +95,6 @@ internal static partial class Program
         Run("A form checks all its editors", FormValidation);
         Run("Form, tabs and menus follow the palette", FormColors);
         Run("Tabs change with keys and the mouse", Tabs);
-        if (args is [var folder])
-        {
-            SavePictures(folder);
-        }
-
         foreach (var other in others)
         {
             Console.Write(other.StandardOutput.ReadToEnd());
