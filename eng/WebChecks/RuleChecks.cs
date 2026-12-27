@@ -35,8 +35,7 @@ internal static class RuleChecks
         foreach (var item in cases.RootElement.GetProperty("filter").EnumerateArray())
         {
             await Check.Run($"filter '{Text(item, "item")}' by '{Text(item, "query")}'", () => Check.Equal(
-                // Known difference: .NET does not find a Devanagari consonant that a vowel sign follows, the scripts do.
-                (item.TryGetProperty("dotnetMatch", out var known) ? known : item.GetProperty("match")).GetBoolean(),
+                item.GetProperty("match").GetBoolean(),
                 SubhuFilter.IsMatch(Text(item, "item"), Text(item, "query"), Enum.Parse<SubhuFilterMode>(Text(item, "mode")!)),
                 "The match"));
         }

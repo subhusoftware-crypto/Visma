@@ -65,8 +65,13 @@
     { "item": "Kathmandu", "query": "kath", "mode": "StartsWith", "match": true },
     { "item": "Málaga", "query": "mala", "mode": "StartsWith", "match": true },
     { "item": "काठमाडौं", "query": "काठ", "mode": "Contains", "match": true },
-    { "item": "किताब", "query": "क", "mode": "Contains", "match": true, "dotnetMatch": false },
+    { "item": "किताब", "query": "क", "mode": "Contains", "match": true },
     { "item": "किताब", "query": "कु", "mode": "Contains", "match": false },
+    { "item": "किताब", "query": "क", "mode": "StartsWith", "match": true },
+    { "item": "किताब", "query": "त", "mode": "StartsWith", "match": false },
+    { "item": "Málaga", "query": "LÁG", "mode": "Contains", "match": true },
+    { "item": "Οδός", "query": "ΟΔΟΣ", "mode": "Contains", "match": true },
+    { "item": "Йошкар", "query": "ИОШ", "mode": "StartsWith", "match": true },
     { "item": "Pokhara", "query": "", "mode": "Contains", "match": true }
   ],
   "theme": {
