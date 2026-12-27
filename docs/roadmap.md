@@ -28,7 +28,7 @@ Built in 0.1.0-preview.1, for Windows Forms, Blazor, ASP.NET Core and Angular:
 Before 1.0:
 
 - Check the name in trademark registers and choose the nuget.org owner. See [Packaging](packaging.md#publish).
-- Test in the Visual Studio designer and Toolbox (Windows Forms).
+- Edit values in the Properties window of Visual Studio, and test the designer with .NET 11 (Windows Forms).
 - Test with Narrator and NVDA, and at 150% and 200% scaling on more than one screen.
 - Test the web suites in Firefox and Safari. Only a Chromium browser has been used.
 - Remove the light scroll bars of the dark palette in Windows Forms, also without `SetColorMode`.

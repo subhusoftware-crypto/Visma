@@ -192,6 +192,8 @@ internal static partial class Program
         }
 
         Find<SubhuTextBox>().EntryShortcuts = true;
+        Find<SubhuTextBox>().ErrorText = "Linked error";
+        Find<SubhuValidationMessage>().Editor = Find<SubhuTextBox>();
         Find<SubhuLabel>().IsRequired = true;
         Find<SubhuButton>().Kind = SubhuButtonKind.Danger;
         Find<SubhuPanel>().HasOutline = true;
@@ -219,6 +221,8 @@ internal static partial class Program
         {
             File.WriteAllText(path, code);
         }
+
+        AreEqual(1, code.Split("\"Linked error\"").Length - 1, "times that the error of an editor is saved");
 
         foreach (var expected in new[] { "EntryShortcuts = true", "IsRequired = true", "SubhuButtonKind.Danger", "HasOutline = true", "ShowFilterRow = true", "DecimalPlaces = 3", "BlankWhenZero = true" })
         {

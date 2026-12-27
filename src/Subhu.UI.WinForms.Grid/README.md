@@ -17,5 +17,5 @@ grid.DataSource = lines; // a list of objects, a BindingList, a DataTable or a D
 - Enter goes from cell to cell and starts new lines. Wrong values stay visible with an error.
 - All rows are in memory. The target is up to about 100,000 rows.
 
-Install the same version of `Subhu.UI.WinForms`. Preview: the API can change until 1.0. Not yet tested in the Visual Studio designer.
+Install the same version of `Subhu.UI.WinForms`. Preview: the API can change until 1.0. The grid works in the Visual Studio form designer, but its columns are added in code.
 Documentation: https://github.com/subhusoftware-crypto/Visma. License: MIT.

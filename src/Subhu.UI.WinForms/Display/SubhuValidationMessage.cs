@@ -66,13 +66,15 @@ public class SubhuValidationMessage : Control
     }
 
     /// <summary>The message.</summary>
-    [DefaultValue("")]
     [AllowNull]
     public override string Text
     {
         get => base.Text;
         set => base.Text = value;
     }
+
+    // The text of a linked editor is not a setting of this control: saved, it would replace a translated error.
+    private bool ShouldSerializeText() => _editor is null && Text.Length > 0;
 
     /// <inheritdoc/>
     protected override Size DefaultSize => new(200, 20);

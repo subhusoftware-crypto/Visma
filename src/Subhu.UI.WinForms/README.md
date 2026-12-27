@@ -20,5 +20,5 @@ save.Click += (_, _) => SubhuToast.Show(this, "The entry was saved.", SubhuSever
 - Editors show an error for text they cannot read and keep the last valid value.
 - Light and dark palettes, two densities, high contrast, right-to-left and replaceable texts.
 
-Preview: the API can change until 1.0. Not yet tested in the Visual Studio designer. .NET Framework is not supported.
+Preview: the API can change until 1.0. The controls work in the Visual Studio Toolbox and form designer. .NET Framework is not supported.
 Documentation: https://github.com/subhusoftware-crypto/Visma. License: MIT.

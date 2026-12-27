@@ -47,8 +47,9 @@ The script also puts the npm package for Angular in that folder.
    ```
 
 **Designer.** The controls have standard designer attributes and use only built-in editors, so they need no designer
-package. They have not been tested in the Visual Studio designer or Toolbox yet. `eng/WinFormsChecks` checks the
-code that a designer writes for them.
+package. In Visual Studio 2026 Insiders with a .NET 10 project, the Toolbox lists them under the name of each package, a form with every
+control opens, and a control can be placed and saved. Editing values in the Properties window has not been tried in Visual Studio.
+Columns of the data grid are added in code. `eng/WinFormsChecks` checks the code that a designer writes.
 
 **Windows versions.** The packages run where .NET 10 or .NET 11 runs. See the
 [supported versions](https://github.com/dotnet/core/blob/main/release-notes/11.0/supported-os.md). So far they have been
