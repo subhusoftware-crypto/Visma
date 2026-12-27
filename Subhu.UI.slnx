@@ -9,4 +9,7 @@
     <Project Path="samples/Subhu.UI.Blazor.Gallery/Subhu.UI.Blazor.Gallery.csproj" />
     <Project Path="samples/Subhu.UI.Blazor.Gallery.Client/Subhu.UI.Blazor.Gallery.Client.csproj" />
   </Folder>
+  <Folder Name="/eng/">
+    <Project Path="eng/WinFormsChecks/WinFormsChecks.csproj" />
+  </Folder>
 </Solution>

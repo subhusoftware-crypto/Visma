@@ -1,47 +1,54 @@
 # Getting started
 
+## Windows Forms
+
+You need DevExpress WinForms 26.2.3 from its installer, with a registered license, and a project for .NET 10 or later on
+Windows. .NET Framework is not supported.
+
+1. Add a project reference to `src/Subhu.UI.WinForms/Subhu.UI.WinForms.csproj`. It is not a package: see
+   [Packaging](packaging.md#windows-forms).
+2. Import the DevExpress references and turn on Per-Monitor V2 in the project file of the application:
+
+   ```xml
+   <Import Project="path/to/eng/DevExpress.props" />
+   <PropertyGroup>
+     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+   </PropertyGroup>
+   ```
+
+   Leave out the import when the application already has its own references to the same DevExpress version. When DevExpress is
+   in another folder, set the environment variable `DevExpressInstallRoot`.
+3. Set up the framework once, before the first form:
+
+   ```csharp
+   using Subhu.UI;
+   using Subhu.UI.WinForms;
+
+   ApplicationConfiguration.Initialize();
+   SubhuUI.Initialize(options =>
+   {
+       options.Theme = SubhuTheme.Standard;
+       options.Density = SubhuDensity.Compact;
+       options.FontFamily = "Bookman Old Style";
+   });
+   Application.Run(new MainForm());
+   ```
+
+4. Derive forms from `DevExpress.XtraEditors.XtraForm`, so that the skin also paints the form, and add
+   [controls](winforms-controls.md).
+
+**Designer.** The designer does not run `Initialize`, so it shows the controls with the DevExpress defaults. No control needs a
+database, a login or a configuration file. `eng/WinFormsChecks` checks the code that a designer writes. The controls have not
+been tried in Visual Studio itself yet.
+
+## Blazor
+
 The packages are not on nuget.org yet. Build them and use the folder as a package source:
 
 ```powershell
 ./eng/validate.ps1
 dotnet nuget add source D:\path\to\Subhu\artifacts\packages --name subhu-local
 ```
-
-## Windows Forms
-
-1. Use a project that targets `net10.0-windows` or later. .NET Framework is not supported.
-2. Add the package:
-
-   ```powershell
-   dotnet add package Subhu.UI.WinForms --prerelease
-   ```
-
-3. Add controls to a form:
-
-   ```csharp
-   using Subhu.UI;
-   using Subhu.UI.WinForms;
-
-   var name = new SubhuTextBox { PlaceholderText = "Company name", Location = new Point(12, 36), Width = 240 };
-   var save = new SubhuButton { Text = "&Save", Kind = SubhuButtonKind.Primary, Location = new Point(12, 80) };
-   save.Click += (_, _) => SubhuToast.Show(this, $"Saved {name.Text}.", SubhuSeverity.Success);
-   Controls.AddRange([new SubhuLabel { Text = "&Name", Location = new Point(12, 12) }, name, save]);
-   ```
-
-4. Turn on Per-Monitor V2 in the project file, so that controls are sharp on every screen:
-
-   ```xml
-   <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-   ```
-
-**Designer.** The controls have standard designer attributes and use only built-in editors, so they need no designer
-package. They have not been tested in the Visual Studio designer or Toolbox yet. Creating them in code is tested.
-
-**Windows versions.** The packages run where .NET 10 or .NET 11 runs. See the
-[supported versions](https://github.com/dotnet/core/blob/main/release-notes/11.0/supported-os.md). So far they have been
-tested on Windows 11 only.
-
-## Blazor
 
 1. Use a Blazor project that targets `net10.0` or later.
 2. Add the package:

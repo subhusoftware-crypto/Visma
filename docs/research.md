@@ -1,5 +1,9 @@
 # Research
 
+> This research led to the first version, which had its own Windows Forms controls. On 27 December 2026 they were replaced by a
+> framework on DevExpress WinForms. See the [design](superpowers/specs/2026-12-27-devexpress-winforms-design.md). The Blazor suite
+> still follows this page.
+
 Read in December 2026, before and during the design. It covers what products offer and how they are delivered. No source,
 styles, artwork, samples or text were taken from them. Product facts change: follow the links before you rely on them.
 

@@ -1,62 +1,76 @@
 # Adopt the controls in an existing application
 
-Adopt one screen at a time. The packages do not change controls you already have, and work next to other suites.
+Adopt one screen at a time. Existing controls keep working next to the new ones.
 
-## 1. Check that it fits
+## Windows Forms
 
-- The project targets .NET 10 or later. Windows Forms projects on .NET Framework cannot use the package.
-- The controls you need are in the first release. See the [roadmap](roadmap.md).
-- You do not rely on a feature of your present suite, such as skins, in-grid editors, layout controls or its report designer.
-  Those keep their own editors.
+### 1. Check that it fits
 
-## 2. Add the package
+- The project targets .NET 10 or later and uses DevExpress 26.2.3. Two DevExpress versions in one application do not work.
+- The controls you need [exist](winforms-controls.md). There are no lookups, grids, masked editors or Bikram Sambat dates yet.
 
-Follow [Getting started](getting-started.md). If the solution uses package source mapping, map the source:
+### 2. Set up the framework
 
-```xml
-<packageSourceMapping>
-  <packageSource key="subhu-local">
-    <package pattern="Subhu.UI.*" />
-  </packageSource>
-</packageSourceMapping>
-```
+Follow [Getting started](getting-started.md#windows-forms). Call `SubhuUI.Initialize` in the place where the application now sets
+its skin and font, and remove those settings. If the application changes the skin later, it must do so through `Initialize`.
 
-## 3. Avoid type names that clash
+`Initialize` changes the whole application, also screens that you did not adopt. Look at a few of them.
 
-The types start with `Subhu`. If your application has types with the same names, C# reports an ambiguous reference when both
-namespaces are imported. Do not import `Subhu.UI.WinForms` globally. In the file that needs it, use an alias:
-
-```csharp
-using Sui = Subhu.UI.WinForms;
-
-var name = new Sui.SubhuTextBox();
-```
-
-## 4. Replace a control
-
-Change the field type and its creation, then the members that differ:
+### 3. Replace a control
 
 | Before | After | Note |
 |---|---|---|
-| `TextBox` | `SubhuTextBox` | It contains a text box and does not derive from it. Members such as `Lines` and `Undo` are missing. |
-| `TextBox` with `Multiline` | `SubhuTextArea` | |
-| `MaskedTextBox` | `SubhuMaskedTextBox` | Same mask language |
-| `NumericUpDown` | `SubhuNumericBox` | `Value` is `decimal?` |
-| `DateTimePicker` | `SubhuDatePicker`, `SubhuTimePicker` | `Value` is nullable, so no `ShowCheckBox` |
-| `ComboBox`, `ListBox`, `CheckBox`, `RadioButton`, `Button`, `Label`, `ToolTip` | The `Subhu` type | It derives from the standard type, so most code stays the same |
-| `ErrorProvider` | `ErrorText` and `SubhuValidationMessage` | |
-| `MessageBox` | `SubhuDialog` | |
-| `InputText`, `InputNumber`, `InputDate`, `InputCheckbox` | `SubhuTextBox`, `SubhuNumericBox`, `SubhuDatePicker`, `SubhuCheckBox` | Remove the separate `label` and `ValidationMessage` |
+| `TextEdit`, `TextBox` | `SubhuTextEdit`, or `SubhuMemoEdit` for several lines | |
+| Password editor | `SubhuPasswordEdit` | Remove your own code for the eye button |
+| `ButtonEdit` for files or folders | `SubhuButtonEdit` | Keep lookup editors as they are for now |
+| `ComboBoxEdit`, `ComboBox` | `SubhuComboBoxEdit` | `DataSource` becomes `SetItems`, which selects nothing at first |
+| `SpinEdit`, `NumericUpDown` | `SubhuSpinEdit` | `Minimum` and `Maximum` are `Properties.MinValue` and `MaxValue` |
+| `DateEdit`, `DateTimePicker` | `SubhuDateEdit` | Gregorian dates only |
+| `CheckEdit`, `CheckBox` | `SubhuCheckEdit` | |
+| `SimpleButton`, `Button` | `SubhuButton` | |
+| `LabelControl`, `Label` | `SubhuLabel` | It sizes itself to the text |
+| `PanelControl`, `Panel` | `SubhuPanel` | No border |
+| `GroupControl`, `GroupBox` | `SubhuGroupControl` | |
 
-Commercial suites often keep settings in an object such as `Properties` and have an untyped `EditValue`. Here the settings are
-on the control, and `Value` is typed.
+- Change the type in the designer file and keep the name, size, position, `TabIndex`, `Tag` and event handlers.
+- Search the code for casts, `is` checks, `OfType<T>()`, reflection and extension methods that use the old type.
+- When the replaced type is a control of your own with extra members, derive it from the new control. Then old forms keep
+  working, and there is only one implementation:
 
-## 5. Keep your own rules outside
+  ```csharp
+  public class CompanyButton : SubhuButton
+  {
+      // Only for old designer files. The skin ignores it.
+      [Browsable(false), DefaultValue(FlatStyle.Standard)]
+      public FlatStyle FlatStyle { get; set; } = FlatStyle.Standard;
+  }
+  ```
 
-If the application has its own editors, for example for account lookup, derive from or wrap a control in your own project.
-Business rules do not belong in these packages.
+### 4. Keep your own rules outside
 
-## 6. Check the screen
+Decimal places of a company, rights, negative stock and account lookup belong to the application. The framework has no database,
+session or settings file.
 
-Tab order, access keys, default button, data binding with empty values, validation, 100% and 150% scaling, and printing or
-export code that reads control types.
+### 5. Check the screen
+
+Open it in the designer. Then check tab order, Enter and Shift+Enter, access keys, shortcuts, data binding with empty values,
+validation, 100% and 150% scaling, and printing or export code that reads control types.
+
+Enter now moves on where it pressed the default button before. If the application already moves on Enter with its own code, turn
+one of the two off: set `EnableKeyboardNavigation` to `false`, or remove that code.
+
+## Blazor
+
+1. Add the package. If the solution uses package source mapping, map the source:
+
+   ```xml
+   <packageSourceMapping>
+     <packageSource key="subhu-local">
+       <package pattern="Subhu.UI.*" />
+     </packageSource>
+   </packageSourceMapping>
+   ```
+
+2. Replace `InputText`, `InputNumber`, `InputDate` and `InputCheckbox` with `SubhuTextBox`, `SubhuNumericBox`, `SubhuDatePicker`
+   and `SubhuCheckBox`. Remove the separate `label` and `ValidationMessage`.
+3. Check tab order, validation, empty values and the render mode.

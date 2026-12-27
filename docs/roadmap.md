@@ -3,67 +3,70 @@
 A phase starts when the one before it is released and in use. There are no dates. A control moves forward when an
 application needs it, not to match the list of another vendor.
 
-**Cost** is the effort to build a control and keep it working on both platforms, compared with the other controls here:
+**Cost** is the effort to build a Blazor control and keep it working, compared with the other controls here:
 S (small) to XL (a product of its own).
 
-## Phase 1: foundation (0.1 to 1.0)
+## Windows Forms
 
-Built in 0.1.0-preview.1, for both platforms:
+Built on DevExpress. A control is added when an application needs behavior that DevExpress does not have, or a safe place for a
+shared workaround.
 
-| Control | Cost |
-|---|---|
-| Text box, text area | S |
-| Masked text box | M |
-| Numeric box | M |
-| Date picker, time picker | M |
-| Combo box, autocomplete | L |
-| List box | S |
-| Check box, radio button or group, toggle switch | S |
-| Button, split button | S |
-| Label, validation message, badge, progress bar | S |
-| Tooltip, dialog, toast | M |
-| Design tokens, density, keyboard, localization, right-to-left | M |
+| Phase | Contents | State |
+|---|---|---|
+| 1. Foundation | Setup, theme, font, density, DevExpress references | Done |
+| 2. Essential controls | The [twelve controls](winforms-controls.md) | Done. Not yet tried in the Visual Studio designer |
+| 3. Pilot | One low-risk master form of a real application | Next. The application must be chosen |
+| 4. Lookups and editors | F1 lookup with a data provider, currency and quantity rules, Bikram Sambat dates with the application's conversion | |
+| 5. Forms and messages | Flicker-free base form, validation, toasts, dialogs, busy indicator | |
+| 6. Grids | Listing, lookup and report grids. Transaction grids only after a risk review | `Subhu.UI.Grid` |
+| 7. Migration | Module by module | |
+| 8. Stabilization | Scaling, memory, screen readers, distribution | |
+
+**Open checks:** the Visual Studio designer and Toolbox, scaling above 100% and on several screens, right-to-left layout, high
+contrast themes, and screen readers.
+
+## Blazor
+
+### Phase 1: foundation (0.1 to 1.0)
+
+Built in 0.1.0-preview.1: editors, lists, buttons, messages, tooltips, dialogs, toasts, design tokens, density, keyboard,
+localization and right-to-left layout.
 
 Before 1.0:
 
 - Check the name in trademark registers and choose the nuget.org owner. See [Packaging](packaging.md#publish).
-- Test in the Visual Studio designer and Toolbox (Windows Forms).
-- Test with Narrator and NVDA, and at 150% and 200% scaling on more than one screen.
-- Test Blazor in Firefox and Safari. Only a Chromium browser has been used.
-- Use the packages in one real screen on each platform, then freeze the API.
+- Test with Narrator and NVDA, and in Firefox and Safari. Only a Chromium browser has been used.
+- Use the package in one real screen, then freeze the API.
 
-**Depends on:** .NET 10 and 11 only. **Main risk:** an API that is hard to change later. The preview versions exist to find
-such mistakes.
-
-## Phase 2: application frame (1.x)
+### Phase 2: application frame (1.x)
 
 | Control | Cost | Notes |
 |---|---|---|
 | Tabs | M | |
-| Menu, context menu, navigation panel | M | Windows Forms can theme the standard menus with a renderer |
+| Menu, context menu, navigation panel | M | |
 | Toolbar | M | |
-| File upload | M | Blazor first: Windows has its own file dialog |
+| File upload | M | |
 | Tree view | L | Needs virtual scrolling for large trees |
 | Combo box with virtual scrolling and server search | M | Now all rows are rendered |
-| Calendar (month view), date range | M | Also replaces the calendar popup of Windows |
+| Calendar (month view), date range | M | |
 
 **Depends on:** the phase 1 popup and keyboard code. **Main risk:** focus and overflow behavior on small screens.
 
-## Phase 3: data grid (2.x)
+### Phase 3: data grid (2.x)
 
 | Control | Cost | Notes |
 |---|---|---|
-| Data grid | XL | Own packages, `Subhu.UI.WinForms.Grid` and `Subhu.UI.Blazor.Grid` |
+| Data grid | XL | Own package, `Subhu.UI.Blazor.Grid` |
 | Tree grid | L | Built on the grid, after it is stable |
 
 First version of the grid: columns, sorting, filtering, virtual scrolling, selection and in-cell editing with the phase 1
 editors. Grouping, summaries, frozen columns and export come after that.
 
 **Depends on:** stable editors, and virtual scrolling from phase 2. **Main risks:** speed with many rows, accessibility of
-cells, and scope. Research first whether to build on `DataGridView` and on
-[QuickGrid](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/quickgrid) or to write new grids.
+cells, and scope. Research first whether to build on
+[QuickGrid](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/quickgrid) or to write a new grid.
 
-## Phase 4: data views
+### Phase 4: data views
 
 | Control | Cost | Notes |
 |---|---|---|
@@ -75,7 +78,7 @@ cells, and scope. Research first whether to build on `DataGridView` and on
 **Depends on:** palette colors for data series, and the grid for dashboards. **Main risk:** good open-source chart libraries
 exist. Building another needs a clear reason.
 
-## Needs more research
+### Needs more research
 
 These have no phase. Each can cost as much as everything above.
 
@@ -91,7 +94,6 @@ These have no phase. Each can cost as much as everything above.
 
 ## Rules for every phase
 
-- A control is released on both platforms, or its page says why not.
-- A control is released only with keyboard support, a screen reader name, both palettes, both densities, right-to-left layout,
+- A control is released only with keyboard support, a screen reader name, all themes, both densities,
   documentation and an example.
 - At most one XL control is in progress at a time.
